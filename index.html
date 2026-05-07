@@ -286,6 +286,7 @@ console.log('[Firebase] ais-showroom-dashboard ready');
 const {useState,useMemo,useCallback,useEffect}=React;
 const h=React.createElement;
 
+
 // ═══════════════════════════════════════════════════════════
 // PURE SVG CHART LIBRARY — no external dependencies
 // ═══════════════════════════════════════════════════════════
@@ -301,6 +302,7 @@ function gridLines(xs,ys){
 
 // Bar Chart (vertical)
 function BarChart({data,keys,colors,barColors,height=SVG_H,labels,showLegend,refLine}){
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
   const W=SVG_W,H=height,pl=PAD.l,pr=PAD.r,pt=PAD.t,pb=PAD.b;
   const maxV=Math.max(...data.flatMap(d=>keys.map(k=>d[k]||0)),1);
   const chartH=H-pt-pb,chartW=W-pl-pr;
@@ -337,6 +339,7 @@ function BarChart({data,keys,colors,barColors,height=SVG_H,labels,showLegend,ref
 
 // Horizontal Bar Chart
 function HBarChart({data,height=180}){
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
   const W=SVG_W,H=height,pl=60,pr=30,pt=8,pb=8;
   const maxV=Math.max(...data.map(d=>d.v||0),1);
   const rowH=(H-pt-pb)/data.length;
@@ -360,12 +363,13 @@ function HBarChart({data,height=180}){
 
 // Area / Line Chart
 function AreaChart({data,color='#00B4D8',height=SVG_H,fill=true}){
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
   const W=SVG_W,H=height,pl=PAD.l,pr=PAD.r,pt=PAD.t,pb=PAD.b;
   const maxV=Math.max(...data.map(d=>d.v||0),1);
   const chartH=H-pt-pb,chartW=W-pl-pr;
-  const pts=data.map((d,i)=>({x:pl+i*(chartW/(data.length-1||1)),y:pt+chartH*(1-(d.v/maxV))}));
-  const pathD=pts.map((p,i)=>`${i===0?'M':'L'}${p.x},${p.y}`).join(' ');
-  const areaD=pathD+` L${pts[pts.length-1].x},${pt+chartH} L${pts[0].x},${pt+chartH} Z`;
+  const pts=data.map((d,i)=>({x:pl+i*(chartW/(Math.max(data.length-1,1))),y:pt+chartH*(1-(d.v/maxV))}));
+  const pathD=pts.map((p,i)=>`${i===0?'M':'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaD=pathD+` L${pts[pts.length-1].x.toFixed(1)},${(pt+chartH).toFixed(1)} L${pts[0].x.toFixed(1)},${(pt+chartH).toFixed(1)} Z`;
   const gradId='ag'+Math.round(Math.random()*1e6);
   const yTicks=3;
   const ys=Array.from({length:yTicks+1},(_,i)=>pt+chartH*(1-i/yTicks));
@@ -383,6 +387,7 @@ function AreaChart({data,color='#00B4D8',height=SVG_H,fill=true}){
 
 // Multi-line Chart
 function LineChart({data,series,height=SVG_H}){
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
   const W=SVG_W,H=height,pl=PAD.l,pr=PAD.r,pt=PAD.t,pb=PAD.b;
   const allVals=data.flatMap(d=>series.map(s=>d[s.k]||0));
   const maxV=Math.max(...allVals,1);
@@ -405,6 +410,7 @@ function LineChart({data,series,height=SVG_H}){
 
 // Radar Chart
 function RadarChart({data,color='#00B4D8',height=180}){
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
   const N=data.length;const cx=SVG_W/2,cy=height/2,r=Math.min(cx,cy)-28;
   const angle=i=>(i/N)*2*Math.PI-Math.PI/2;
   const px=(i,rr)=>cx+rr*Math.cos(angle(i));
@@ -424,6 +430,7 @@ function RadarChart({data,color='#00B4D8',height=180}){
 
 // Pie / Donut Chart — vertical legend for 5+ slices
 function PieChart({data,inner=0,height=170}){
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
   const hasMany=data.length>=5;
   const cx=hasMany?SVG_W*0.42:SVG_W/2;
   const cy=(height-18)/2;
@@ -556,6 +563,8 @@ async function fsCount(colName) {
 // ═══════════════════════════════════════════════════════════
 const SPS_BLR = ['Rahul Nair','Priya Menon','Arun Kumar','Deepa Iyer','Karthik S'];
 const SPS_DEL = ['Rajesh Kumar','Priya Sharma','Amit Singh','Neha Patel','Vikram Rao'];
+// Generic SPS for KPI modal dropdowns (combined list, deduped)
+const SPS = [...new Set([...SPS_BLR, ...SPS_DEL])];
 const FIRMS = ['Studio Aura','Design Matrix','Blueprint Co','Archform India','Vertex Architects','Space Lab'];
 const ARCHS_BLR = ['Ar. Sunita Rao','Ar. Ravi Pillai','Ar. Anjali Kumar','Ar. Deepak Nair','Ar. Pooja Menon'];
 const ARCHS_DEL = ['Ar. Sunita Mehta','Ar. Ravi Sharma','Ar. Anjali Gupta','Ar. Deepak Singh','Ar. Pooja Verma'];
@@ -1613,26 +1622,42 @@ function App() {
 
   // ── Firebase Auth listener ────────────────────────────────
   useEffect(() => {
-    if(!window._fbReady) {
-      window.addEventListener('fbReady', init, {once:true});
-    } else { init(); }
+    let unsubAuth = null;
+
     function init() {
+      if(!window._fb) { setTimeout(init, 100); return; }
       const { auth, onAuthStateChanged } = window._fb;
-      onAuthStateChanged(auth, user => {
+      unsubAuth = onAuthStateChanged(auth, user => {
         setFbUser(user);
         setAuthReady(true);
         if(user) {
           const cfg = getUserConfig(user.email);
-          const defaultEc = cfg.ecs[0];
-          setCurrentEc(defaultEc);
+          setCurrentEc(cfg.ecs[0]);
           setScreen('app');
           setViewOnly(false);
-        } else if(!viewOnly) {
+        } else {
           setScreen('login');
         }
       });
     }
-    return () => window.removeEventListener('fbReady', init);
+
+    // Try immediately (module may already be loaded)
+    if(window._fbReady) {
+      init();
+    } else {
+      // Listen for the fbReady event
+      window.addEventListener('fbReady', init, {once:true});
+      // Fallback: if module never fires (CSP, network), show login after 5s
+      const fallback = setTimeout(() => {
+        if(!authReady) { setAuthReady(true); setScreen('login'); }
+      }, 5000);
+      return () => {
+        clearTimeout(fallback);
+        window.removeEventListener('fbReady', init);
+        if(unsubAuth) unsubAuth();
+      };
+    }
+    return () => { if(unsubAuth) unsubAuth(); };
   }, []);
 
   // ── Subscribe Firestore data when EC changes ──────────────
