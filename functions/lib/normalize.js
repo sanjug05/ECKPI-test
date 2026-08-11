@@ -112,12 +112,12 @@ const VISIT_ALIASES = {
   visitPlanMonth: ['Visit Plan Month'],
 };
 
-function normalizeLeadRecord(record, header, ec) {
+function normalizeLeadRecord(record, header, ecId) {
   const { get, missing } = makeGetter(header, LEAD_ALIASES);
   const stage = normalizeStage(get(record, 'stage'));
   const territory = normalizeTerritory(get(record, 'territory'));
   const base = {
-    ec,
+    ecId,
     createDateTime: get(record, 'createDateTime'),
     name: get(record, 'name'),
     firmName: get(record, 'firmName'),
@@ -145,15 +145,15 @@ function normalizeLeadRecord(record, header, ec) {
     stage: stage.value,
     stageFlagged: stage.flagged,
   };
-  const id = rowHash({ ec, createDateTime: base.createDateTime, mobileNumber: base.mobileNumber, name: base.name });
+  const id = rowHash({ ecId, createDateTime: base.createDateTime, mobileNumber: base.mobileNumber, name: base.name });
   return { id, doc: base, missingHeaders: missing };
 }
 
-function normalizeVisitRecord(record, header, ec) {
+function normalizeVisitRecord(record, header, ecId) {
   const { get, missing } = makeGetter(header, VISIT_ALIASES);
   const territory = normalizeTerritory(get(record, 'territory'));
   const base = {
-    ec,
+    ecId,
     sNo: get(record, 'sNo'),
     salesPerson: get(record, 'salesPerson'),
     territory: territory.value,
@@ -168,7 +168,7 @@ function normalizeVisitRecord(record, header, ec) {
     visitPlanFy: get(record, 'visitPlanFy'),
     visitPlanMonth: get(record, 'visitPlanMonth'),
   };
-  const id = rowHash({ ec, sNo: base.sNo, visitDate: base.visitDate, contactPersonName: base.contactPersonName });
+  const id = rowHash({ ecId, sNo: base.sNo, visitDate: base.visitDate, contactPersonName: base.contactPersonName });
   return { id, doc: base, missingHeaders: missing };
 }
 

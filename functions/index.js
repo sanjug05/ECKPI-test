@@ -81,14 +81,14 @@ exports.bootstrapInitialCentres = onCall({ region: 'asia-south1' }, async (reque
 // centre is created/edited, or on demand.
 exports.syncExperienceCentreSheet = onCall({ region: 'asia-south1', timeoutSeconds: 120 }, async (request) => {
   await assertAdmin(request.auth);
-  const ec = request.data && request.data.ec;
-  if (!ec || typeof ec !== 'string') {
-    throw new HttpsError('invalid-argument', 'ec (Experience Centre id) is required.');
+  const ecId = request.data && request.data.ecId;
+  if (!ecId || typeof ecId !== 'string') {
+    throw new HttpsError('invalid-argument', 'ecId (Experience Centre id) is required.');
   }
   try {
-    return await syncExperienceCentre(db, ec);
+    return await syncExperienceCentre(db, ecId);
   } catch (err) {
-    logger.error('syncExperienceCentreSheet failed', { ec, error: err.message });
+    logger.error('syncExperienceCentreSheet failed', { ecId, error: err.message });
     throw new HttpsError('internal', `Sync failed: ${err.message}`);
   }
 });

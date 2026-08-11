@@ -18,10 +18,10 @@ function disambiguateIds(normalizedRows) {
   });
 }
 
-async function diffAndWrite(db, collectionName, ec, normalizedRowsIn) {
+async function diffAndWrite(db, collectionName, ecId, normalizedRowsIn) {
   const normalizedRows = disambiguateIds(normalizedRowsIn);
   const existing = new Map();
-  const snap = await db.collection(collectionName).where('ec', '==', ec).select('_contentHash').get();
+  const snap = await db.collection(collectionName).where('ecId', '==', ecId).select('_contentHash').get();
   snap.forEach((d) => existing.set(d.id, d.get('_contentHash')));
 
   const seenIds = new Set();
@@ -63,17 +63,17 @@ async function diffAndWrite(db, collectionName, ec, normalizedRowsIn) {
 // Syncs one Experience Centre's Google Sheet into Firestore. Returns a
 // validation result matching the checklist shape from the product spec
 // (connection / required tabs / headers / records available).
-async function syncExperienceCentre(db, ec) {
-  const ecSnap = await db.collection('experienceCentres').doc(ec).get();
+async function syncExperienceCentre(db, ecId) {
+  const ecSnap = await db.collection('experienceCentres').doc(ecId).get();
   if (!ecSnap.exists) {
-    return { ok: false, ec, errors: [`Experience Centre "${ec}" has no configuration document.`] };
+    return { ok: false, ecId, errors: [`Experience Centre "${ecId}" has no configuration document.`] };
   }
   const config = ecSnap.data();
   const checks = { connection: false, requiredTabsFound: false, headersMatched: false, recordsAvailable: false };
   const errors = [];
 
   if (!config.googleSheetId) {
-    return { ok: false, ec, checks, errors: ['No Google Sheet connected to this Experience Centre yet.'] };
+    return { ok: false, ecId, checks, errors: ['No Google Sheet connected to this Experience Centre yet.'] };
   }
   const tabs = config.sheetTabs || { leads: 'Exp. Centre Footfall Entries', visits: 'Visitor Plan Sheet' };
 
@@ -85,14 +85,14 @@ async function syncExperienceCentre(db, ec) {
   if (!leadsResult.ok) errors.push(`Leads tab: ${leadsResult.error}`);
   if (!visitsResult.ok) errors.push(`Visits tab: ${visitsResult.error}`);
   if (errors.length) {
-    await writeSyncStatus(db, ec, { status: 'error', checks, errors, counts: null });
-    return { ok: false, ec, checks, errors };
+    await writeSyncStatus(db, ecId, { status: 'error', checks, errors, counts: null });
+    return { ok: false, ecId, checks, errors };
   }
   checks.connection = true;
   checks.requiredTabsFound = true;
 
-  const leadRows = leadsResult.records.map((r) => normalizeLeadRecord(r, leadsResult.header, ec));
-  const visitRows = visitsResult.records.map((r) => normalizeVisitRecord(r, visitsResult.header, ec));
+  const leadRows = leadsResult.records.map((r) => normalizeLeadRecord(r, leadsResult.header, ecId));
+  const visitRows = visitsResult.records.map((r) => normalizeVisitRecord(r, visitsResult.header, ecId));
 
   const missingLeadHeaders = leadRows[0] ? leadRows[0].missingHeaders : [];
   const missingVisitHeaders = visitRows[0] ? visitRows[0].missingHeaders : [];
@@ -109,8 +109,8 @@ async function syncExperienceCentre(db, ec) {
     checks.recordsAvailable = true;
   }
 
-  const leadCounts = await diffAndWrite(db, LEADS_COLLECTION, ec, leadRows);
-  const visitCounts = await diffAndWrite(db, VISITS_COLLECTION, ec, visitRows);
+  const leadCounts = await diffAndWrite(db, LEADS_COLLECTION, ecId, leadRows);
+  const visitCounts = await diffAndWrite(db, VISITS_COLLECTION, ecId, visitRows);
 
   const flaggedLeads = leadRows.filter((r) => r.doc.stageFlagged || r.doc.territoryFlagged).length;
   const flaggedVisits = visitRows.filter((r) => r.doc.territoryFlagged).length;
@@ -118,18 +118,18 @@ async function syncExperienceCentre(db, ec) {
   const ok = checks.connection && checks.requiredTabsFound && checks.recordsAvailable;
   const result = {
     ok,
-    ec,
+    ecId,
     checks,
     errors,
     counts: { leads: leadCounts, visits: visitCounts },
     flagged: { leads: flaggedLeads, visits: flaggedVisits },
   };
-  await writeSyncStatus(db, ec, { status: ok ? 'success' : 'error', checks, errors, counts: result.counts, flagged: result.flagged });
+  await writeSyncStatus(db, ecId, { status: ok ? 'success' : 'error', checks, errors, counts: result.counts, flagged: result.flagged });
   return result;
 }
 
-async function writeSyncStatus(db, ec, { status, checks, errors, counts, flagged }) {
-  await db.collection('ec_sync_status').doc(ec).set(
+async function writeSyncStatus(db, ecId, { status, checks, errors, counts, flagged }) {
+  await db.collection('ec_sync_status').doc(ecId).set(
     {
       status,
       checks,

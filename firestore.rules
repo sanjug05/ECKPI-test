@@ -19,8 +19,8 @@ service cloud.firestore {
       return isSignedIn() ? myUser().ecIds : [];
     }
 
-    function isManagerOf(ec) {
-      return isSignedIn() && ec in myEcIds();
+    function isManagerOf(ecId) {
+      return isSignedIn() && ecId in myEcIds();
     }
 
     // Role/EC assignment — every access decision below reads this doc, so it
@@ -31,26 +31,26 @@ service cloud.firestore {
     }
 
     // Experience Centre configuration (name, city, sheet connection, status).
-    match /experienceCentres/{ec} {
-      allow read: if isAdmin() || isManagerOf(ec);
+    match /experienceCentres/{ecId} {
+      allow read: if isAdmin() || isManagerOf(ecId);
       allow write: if isAdmin();
     }
 
     // Sync status/validation results — written only by Cloud Functions
     // (Admin SDK bypasses rules), read-only for authorized users.
-    match /ec_sync_status/{ec} {
-      allow read: if isAdmin() || isManagerOf(ec);
+    match /ec_sync_status/{ecId} {
+      allow read: if isAdmin() || isManagerOf(ecId);
       allow write: if false;
     }
 
     // Google-Sheet-derived operational data — written only by the sync
     // Cloud Functions, never directly by clients.
     match /ec_leads/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ec);
+      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
       allow write: if false;
     }
     match /ec_visits/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ec);
+      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
       allow write: if false;
     }
 
@@ -58,14 +58,14 @@ service cloud.firestore {
     // Audits, Expenditure, Sales Plan, etc.) — Firestore remains the source
     // of truth here, so managers can create/edit within their own centre.
     match /ec_kpi_data/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ec);
-      allow create: if isAdmin() || isManagerOf(request.resource.data.ec);
-      allow update, delete: if isAdmin() || isManagerOf(resource.data.ec);
+      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
+      allow create: if isAdmin() || isManagerOf(request.resource.data.ecId);
+      allow update, delete: if isAdmin() || isManagerOf(resource.data.ecId);
     }
     match /ec_sales_plans/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ec);
-      allow create: if isAdmin() || isManagerOf(request.resource.data.ec);
-      allow update, delete: if isAdmin() || isManagerOf(resource.data.ec);
+      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
+      allow create: if isAdmin() || isManagerOf(request.resource.data.ecId);
+      allow update, delete: if isAdmin() || isManagerOf(resource.data.ecId);
     }
   }
 }
