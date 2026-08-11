@@ -4,17 +4,116 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>AIS Windows EC-KPI Dashboard</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="icon.svg"/>
+<meta name="theme-color" content="#00B4D8"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="EC-KPI"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
+:root{
+  --fg-03: rgba(255,255,255,.03);
+  --fg-033: rgba(255,255,255,.033);
+  --fg-038: rgba(255,255,255,.038);
+  --fg-04: rgba(255,255,255,.04);
+  --fg-05: rgba(255,255,255,.05);
+  --fg-055: rgba(255,255,255,.055);
+  --fg-06: rgba(255,255,255,.06);
+  --fg-07: rgba(255,255,255,.07);
+  --fg-08: rgba(255,255,255,.08);
+  --fg-09: rgba(255,255,255,.09);
+  --fg-1: rgba(255,255,255,.1);
+  --fg-12: rgba(255,255,255,.12);
+  --fg-13: rgba(255,255,255,.13);
+  --fg-25: rgba(255,255,255,.25);
+  --fg-26: rgba(255,255,255,.26);
+  --fg-28: rgba(255,255,255,.28);
+  --fg-3: rgba(255,255,255,.3);
+  --fg-32: rgba(255,255,255,.32);
+  --fg-35: rgba(255,255,255,.35);
+  --fg-36: rgba(255,255,255,.36);
+  --fg-38: rgba(255,255,255,.38);
+  --fg-4: rgba(255,255,255,.4);
+  --fg-42: rgba(255,255,255,.42);
+  --fg-45: rgba(255,255,255,.45);
+  --fg-46: rgba(255,255,255,.46);
+  --fg-48: rgba(255,255,255,.48);
+  --fg-5: rgba(255,255,255,.5);
+  --fg-52: rgba(255,255,255,.52);
+  --fg-55: rgba(255,255,255,.55);
+  --fg-58: rgba(255,255,255,.58);
+  --fg-6: rgba(255,255,255,.6);
+  --fg-62: rgba(255,255,255,.62);
+  --fg-65: rgba(255,255,255,.65);
+  --fg-68: rgba(255,255,255,.68);
+  --fg-7: rgba(255,255,255,.7);
+  --fg-72: rgba(255,255,255,.72);
+  --fg-75: rgba(255,255,255,.75);
+  --bg: #0A1628;
+  --bg-grad: linear-gradient(135deg,#0A1628 0%,#0d2040 45%,#060e1c 100%);
+  --surface: #0c1d38;
+  --surface-2: rgba(7,16,32,.97);
+  --header-bg: rgba(7,16,32,.92);
+  --text: #fff;
+  --border-strong: rgba(255,255,255,.1);
+}
+:root[data-theme="light"]{
+    --fg-03: rgba(10,22,40,.03);
+    --fg-033: rgba(10,22,40,.033);
+    --fg-038: rgba(10,22,40,.038);
+    --fg-04: rgba(10,22,40,.04);
+    --fg-05: rgba(10,22,40,.05);
+    --fg-055: rgba(10,22,40,.055);
+    --fg-06: rgba(10,22,40,.06);
+    --fg-07: rgba(10,22,40,.07);
+    --fg-08: rgba(10,22,40,.08);
+    --fg-09: rgba(10,22,40,.09);
+    --fg-1: rgba(10,22,40,.1);
+    --fg-12: rgba(10,22,40,.12);
+    --fg-13: rgba(10,22,40,.13);
+    --fg-25: rgba(10,22,40,.25);
+    --fg-26: rgba(10,22,40,.26);
+    --fg-28: rgba(10,22,40,.28);
+    --fg-3: rgba(10,22,40,.3);
+    --fg-32: rgba(10,22,40,.32);
+    --fg-35: rgba(10,22,40,.35);
+    --fg-36: rgba(10,22,40,.36);
+    --fg-38: rgba(10,22,40,.38);
+    --fg-4: rgba(10,22,40,.4);
+    --fg-42: rgba(10,22,40,.42);
+    --fg-45: rgba(10,22,40,.45);
+    --fg-46: rgba(10,22,40,.46);
+    --fg-48: rgba(10,22,40,.48);
+    --fg-5: rgba(10,22,40,.5);
+    --fg-52: rgba(10,22,40,.52);
+    --fg-55: rgba(10,22,40,.55);
+    --fg-58: rgba(10,22,40,.58);
+    --fg-6: rgba(10,22,40,.6);
+    --fg-62: rgba(10,22,40,.62);
+    --fg-65: rgba(10,22,40,.65);
+    --fg-68: rgba(10,22,40,.68);
+    --fg-7: rgba(10,22,40,.7);
+    --fg-72: rgba(10,22,40,.72);
+    --fg-75: rgba(10,22,40,.75);
+    --bg: #F2F4F8;
+    --bg-grad: linear-gradient(135deg,#F2F4F8 0%,#E7EBF2 45%,#FFFFFF 100%);
+    --surface: #FFFFFF;
+    --surface-2: rgba(255,255,255,.97);
+    --header-bg: rgba(255,255,255,.92);
+    --text: #0A1628;
+    --border-strong: rgba(10,22,40,.12);
+}
 
 *{box-sizing:border-box;margin:0;padding:0}
-html,body,#root{height:100%;background:#0A1628;font-family:'DM Sans',sans-serif;color:#fff;overflow:hidden}
+html,body,#root{height:100%;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--text);overflow:hidden}
 ::-webkit-scrollbar{width:4px;height:4px}
 ::-webkit-scrollbar-thumb{background:rgba(0,180,216,.3);border-radius:99px}
 input[type=date],input[type=time]{color-scheme:dark}
-input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #0c1d38 inset!important;-webkit-text-fill-color:#fff!important}
-select option{background:#0c1d38;color:#fff}
+input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px var(--surface) inset!important;-webkit-text-fill-color:var(--text)!important}
+select option{background:var(--surface);color:var(--text)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes slideIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
 .ani-fade{animation:fadeIn .38s ease both}
@@ -22,47 +121,47 @@ select option{background:#0c1d38;color:#fff}
 /* Layout */
 .app{display:flex;height:100vh;overflow:hidden}
 /* Sidebar */
-.sb{display:flex;flex-direction:column;flex-shrink:0;background:rgba(7,16,32,.97);border-right:1px solid rgba(0,180,216,.11);transition:width .28s ease;overflow:hidden;z-index:20}
+.sb{display:flex;flex-direction:column;flex-shrink:0;background:var(--surface-2);border-right:1px solid rgba(0,180,216,.11);transition:width .28s ease;overflow:hidden;z-index:20}
 .sb.wide{width:224px}.sb.slim{width:58px}
-.sb-logo{display:flex;align-items:center;gap:9px;padding:12px 10px;border-bottom:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.sb-logo{display:flex;align-items:center;gap:9px;padding:12px 10px;border-bottom:1px solid var(--fg-06);flex-shrink:0}
 .logo-pill{width:32px;min-width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#00B4D8,#0096C7);display:flex;align-items:center;justify-content:center;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:12px;letter-spacing:.05em}
 .logo-info{overflow:hidden;white-space:nowrap}
 .logo-info p{font-size:13px;font-weight:700;letter-spacing:.04em;font-family:'Rajdhani',sans-serif}
 .logo-info span{font-size:9px;color:rgba(0,180,216,.65)}
-.sb-toggle{margin-left:auto;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.65);cursor:pointer;padding:6px 8px;border-radius:7px;font-size:16px;flex-shrink:0;line-height:1;transition:all .15s;flex-shrink:0}
-.sb-toggle:hover{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+.sb-toggle{margin-left:auto;background:var(--fg-06);border:1px solid var(--fg-08);color:var(--fg-65);cursor:pointer;padding:6px 8px;border-radius:7px;font-size:16px;flex-shrink:0;line-height:1;transition:all .15s;flex-shrink:0}
+.sb-toggle:hover{background:var(--fg-08);color:var(--fg-7)}
 .vo-badge{margin:7px 7px 0;padding:5px 8px;border-radius:8px;background:rgba(255,215,0,.09);border:1px solid rgba(255,215,0,.2);display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
 .vo-badge span{font-size:9px;font-weight:600;color:#FFD700}
 .sb-nav{flex:1;overflow-y:auto;padding:5px;scrollbar-width:none}
 .sb-nav::-webkit-scrollbar{display:none}
 .nav-item{width:100%;display:flex;align-items:center;gap:8px;padding:7px 7px;border-radius:9px;margin-bottom:2px;border:1px solid transparent;cursor:pointer;background:none;text-align:left;transition:all .13s;white-space:nowrap;overflow:hidden}
-.nav-item:hover{background:rgba(255,255,255,.055)}
+.nav-item:hover{background:var(--fg-055)}
 .nav-item.act{background:rgba(0,180,216,.13);border-color:rgba(0,180,216,.26)}
-.nav-ico{width:22px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:6px;background:rgba(255,255,255,.04);flex-shrink:0}
+.nav-ico{width:22px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:6px;background:var(--fg-04);flex-shrink:0}
 .nav-item.act .nav-ico{background:rgba(0,180,216,.18)}
-.nav-txt p{font-size:10.5px;font-weight:500;color:rgba(255,255,255,.62);line-height:1.2}
-.nav-item.act .nav-txt p{color:#fff}
+.nav-txt p{font-size:10.5px;font-weight:500;color:var(--fg-62);line-height:1.2}
+.nav-item.act .nav-txt p{color:var(--text)}
 .nav-txt span{font-size:8.5px;color:rgba(0,180,216,.5)}
-.sb-foot{padding:6px 5px;border-top:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.sb-foot{padding:6px 5px;border-top:1px solid var(--fg-06);flex-shrink:0}
 /* Main */
 .main{display:flex;flex-direction:column;flex:1;min-width:0;overflow:hidden}
 /* Header */
-.hdr{display:flex;align-items:center;gap:9px;padding:8px 15px;background:rgba(7,16,32,.92);border-bottom:1px solid rgba(0,180,216,.09);flex-shrink:0;backdrop-filter:blur(14px)}
+.hdr{display:flex;align-items:center;gap:9px;padding:8px 15px;background:var(--header-bg);border-bottom:1px solid rgba(0,180,216,.09);flex-shrink:0;backdrop-filter:blur(14px)}
 .hdr-title p{font-size:13px;font-weight:600;font-family:'Rajdhani',sans-serif;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
-.hdr-title span{font-size:9px;color:rgba(255,255,255,.35)}
+.hdr-title span{font-size:9px;color:var(--fg-35)}
 .hdr-sep{flex:1}
-.date-strip{display:flex;gap:2px;padding:3px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
-.dp{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:500;cursor:pointer;border:none;background:transparent;color:rgba(255,255,255,.42);transition:all .13s;font-family:inherit}
+.date-strip{display:flex;gap:2px;padding:3px;border-radius:9px;background:var(--fg-05);border:1px solid var(--fg-07)}
+.dp{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--fg-42);transition:all .13s;font-family:inherit}
 .dp.act{background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff}
-.hdr-user{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.hdr-user{display:flex;align-items:center;gap:7px;padding:5px 9px;border-radius:9px;background:var(--fg-05);border:1px solid var(--fg-07)}
 .avatar{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#00B4D8,#0096C7);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
 .hdr-user p{font-size:10px;font-weight:500;white-space:nowrap}
-.hdr-user span{font-size:8.5px;color:rgba(255,255,255,.35)}
+.hdr-user span{font-size:8.5px;color:var(--fg-35)}
 /* Content */
 .content{flex:1;overflow-y:auto;padding:13px 15px;scrollbar-width:thin;scrollbar-color:rgba(0,180,216,.22) transparent}
 /* Overview */
 .ov-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:13px}
-.ov-card{border-radius:13px;padding:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden;transition:transform .18s}
+.ov-card{border-radius:13px;padding:12px;background:var(--fg-05);border:1px solid var(--fg-07);position:relative;overflow:hidden;transition:transform .18s}
 .ov-card:hover{transform:translateY(-2px)}
 .ov-glow{position:absolute;top:-14px;right:-14px;width:64px;height:64px;border-radius:50%;opacity:.15;pointer-events:none}
 .ov-ico{display:inline-flex;padding:6px;border-radius:8px;margin-bottom:8px;font-size:13px;position:relative;z-index:1}
@@ -70,12 +169,12 @@ select option{background:#0c1d38;color:#fff}
 .tup{background:rgba(74,222,128,.14);color:#4ADE80}
 .tdn{background:rgba(248,113,113,.14);color:#F87171}
 .ov-val{font-size:20px;font-weight:700;font-family:'Rajdhani',sans-serif;position:relative;z-index:1}
-.ov-lbl{font-size:9.5px;color:rgba(255,255,255,.6);margin-top:1px}
-.ov-sub{font-size:8.5px;color:rgba(255,255,255,.3);margin-top:1px}
+.ov-lbl{font-size:9.5px;color:var(--fg-6);margin-top:1px}
+.ov-sub{font-size:8.5px;color:var(--fg-3);margin-top:1px}
 /* KPI Card */
-.kc{border-radius:15px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);margin-bottom:13px;overflow:hidden}
-.kc-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05);background:rgba(0,180,216,.025);transition:background .13s}
-.kc-hdr:hover{background:rgba(255,255,255,.04)}
+.kc{border-radius:15px;background:var(--fg-04);border:1px solid var(--fg-07);margin-bottom:13px;overflow:hidden}
+.kc-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;cursor:pointer;border-bottom:1px solid var(--fg-05);background:rgba(0,180,216,.025);transition:background .13s}
+.kc-hdr:hover{background:var(--fg-04)}
 .kc-left{display:flex;align-items:center;gap:9px}
 .kc-num{width:28px;height:28px;min-width:28px;border-radius:8px;background:linear-gradient(135deg,#00B4D8,#0096C7);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;font-family:'Rajdhani',sans-serif}
 .kc-title p{font-size:12px;font-weight:600;font-family:'Rajdhani',sans-serif;letter-spacing:.03em}
@@ -83,37 +182,37 @@ select option{background:#0c1d38;color:#fff}
 .kc-right{display:flex;align-items:center;gap:7px}
 .add-btn{display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:7px;border:none;background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff;font-size:9px;font-weight:600;cursor:pointer;transition:all .13s;font-family:inherit}
 .add-btn:hover{transform:scale(1.05)}
-.chev{color:rgba(255,255,255,.35);font-size:11px}
+.chev{color:var(--fg-35);font-size:11px}
 .kc-body{padding:14px}
 /* Stats */
 .sg{display:grid;gap:8px;margin-bottom:13px}
 .sg2{grid-template-columns:repeat(2,1fr)}
 .sg3{grid-template-columns:repeat(3,1fr)}
 .sg4{grid-template-columns:repeat(4,1fr)}
-.sbox{padding:11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05);text-align:center}
+.sbox{padding:11px;border-radius:10px;background:var(--fg-04);border:1px solid var(--fg-05);text-align:center}
 .sval{font-size:20px;font-weight:700;font-family:'Rajdhani',sans-serif;margin-bottom:2px}
-.slbl{font-size:9px;color:rgba(255,255,255,.46)}
+.slbl{font-size:9px;color:var(--fg-46)}
 /* Charts */
 .cr{display:grid;gap:10px;margin-bottom:13px}
 .cr2{grid-template-columns:1fr 1fr}
 .cr3{grid-template-columns:2fr 1fr}
-.cbox{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:11px;padding:11px}
-.clbl{font-size:8.5px;font-weight:600;color:rgba(255,255,255,.42);margin-bottom:9px;letter-spacing:.07em}
+.cbox{background:var(--fg-03);border:1px solid var(--fg-05);border-radius:11px;padding:11px}
+.clbl{font-size:8.5px;font-weight:600;color:var(--fg-42);margin-bottom:9px;letter-spacing:.07em}
 /* Progress */
-.pbar{height:5px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:3px 0}
+.pbar{height:5px;border-radius:99px;background:var(--fg-07);overflow:hidden;margin:3px 0}
 .pfill{height:100%;border-radius:99px;transition:width .5s ease}
 /* Table */
 .srch-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
-.srch{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.7);border-radius:7px;padding:5px 9px;font-size:10px;outline:none;width:165px;font-family:inherit}
+.srch{background:var(--fg-05);border:1px solid var(--fg-08);color:var(--fg-7);border-radius:7px;padding:5px 9px;font-size:10px;outline:none;width:165px;font-family:inherit}
 .srch:focus{border-color:#00B4D8}
-.rec-cnt{font-size:8.5px;color:rgba(255,255,255,.3)}
-.twrap{overflow-x:auto;border-radius:8px;border:1px solid rgba(255,255,255,.07)}
+.rec-cnt{font-size:8.5px;color:var(--fg-3)}
+.twrap{overflow-x:auto;border-radius:8px;border:1px solid var(--fg-07)}
 .dt{width:100%;font-size:9.5px;border-collapse:collapse;min-width:460px}
-.dt th{padding:7px 10px;text-align:left;font-weight:600;color:#00B4D8;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(0,180,216,.065);white-space:nowrap}
-.dt td{padding:6.5px 10px;border-bottom:1px solid rgba(255,255,255,.038);color:rgba(255,255,255,.72);white-space:nowrap}
-.dt tr:hover td{background:rgba(255,255,255,.033)}
+.dt th{padding:7px 10px;text-align:left;font-weight:600;color:#00B4D8;border-bottom:1px solid var(--fg-06);background:rgba(0,180,216,.065);white-space:nowrap}
+.dt td{padding:6.5px 10px;border-bottom:1px solid var(--fg-038);color:var(--fg-72);white-space:nowrap}
+.dt tr:hover td{background:var(--fg-033)}
 .pages{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.pg{padding:3px 9px;border-radius:5px;border:none;cursor:pointer;font-size:9px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.52);transition:all .12s;font-family:inherit}
+.pg{padding:3px 9px;border-radius:5px;border:none;cursor:pointer;font-size:9px;background:var(--fg-06);color:var(--fg-52);transition:all .12s;font-family:inherit}
 .pg:hover{background:rgba(0,180,216,.18);color:#00B4D8}
 .pg.act{background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff}
 .pg:disabled{opacity:.28;cursor:not-allowed}
@@ -125,20 +224,20 @@ select option{background:#0c1d38;color:#fff}
 .bb{background:rgba(0,180,216,.13);color:#00B4D8}
 /* Modal */
 .mbg{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{background:#0c1d38;border-radius:18px;border:1px solid rgba(0,180,216,.22);width:100%;max-width:500px;max-height:90vh;overflow:hidden;box-shadow:0 28px 60px rgba(0,0,0,.65)}
-.m-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);background:rgba(0,180,216,.04)}
+.modal{background:var(--surface);border-radius:18px;border:1px solid rgba(0,180,216,.22);width:100%;max-width:500px;max-height:90vh;overflow:hidden;box-shadow:0 28px 60px rgba(0,0,0,.65)}
+.m-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--fg-07);background:rgba(0,180,216,.04)}
 .m-hdr p{font-size:13px;font-weight:600;font-family:'Rajdhani',sans-serif}
-.m-close{background:none;border:none;color:rgba(255,255,255,.42);cursor:pointer;font-size:19px;line-height:1;padding:2px 6px;border-radius:5px}
-.m-close:hover{background:rgba(255,255,255,.08);color:#fff}
+.m-close{background:none;border:none;color:var(--fg-42);cursor:pointer;font-size:19px;line-height:1;padding:2px 6px;border-radius:5px}
+.m-close:hover{background:var(--fg-08);color:var(--text)}
 .m-body{padding:14px;overflow-y:auto;max-height:calc(90vh - 108px);display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mfield{display:flex;flex-direction:column;gap:4px}
 .mfield.full{grid-column:1/-1}
-.mfield label{font-size:8.5px;font-weight:600;color:rgba(255,255,255,.45);letter-spacing:.06em}
-.mfield input,.mfield select{padding:8px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:8px;color:#fff;font-size:11px;outline:none;transition:border-color .16s;font-family:inherit}
+.mfield label{font-size:8.5px;font-weight:600;color:var(--fg-45);letter-spacing:.06em}
+.mfield input,.mfield select{padding:8px 10px;background:var(--fg-06);border:1px solid var(--fg-09);border-radius:8px;color:var(--text);font-size:11px;outline:none;transition:border-color .16s;font-family:inherit}
 .mfield input:focus,.mfield select:focus{border-color:#00B4D8}
-.m-ftr{display:flex;justify-content:flex-end;gap:7px;padding:10px 16px;border-top:1px solid rgba(255,255,255,.055)}
-.btn-c{padding:7px 14px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:none;color:rgba(255,255,255,.48);font-size:11px;cursor:pointer;transition:all .13s;font-family:inherit}
-.btn-c:hover{background:rgba(255,255,255,.07)}
+.m-ftr{display:flex;justify-content:flex-end;gap:7px;padding:10px 16px;border-top:1px solid var(--fg-055)}
+.btn-c{padding:7px 14px;border-radius:8px;border:1px solid var(--fg-1);background:none;color:var(--fg-48);font-size:11px;cursor:pointer;transition:all .13s;font-family:inherit}
+.btn-c:hover{background:var(--fg-07)}
 .btn-s{padding:7px 17px;border-radius:8px;border:none;background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff;font-size:11px;font-weight:600;cursor:pointer;box-shadow:0 3px 12px rgba(0,180,216,.28);transition:all .13s;font-family:inherit}
 .btn-s:hover{transform:scale(1.04)}
 /* Insights */
@@ -146,44 +245,44 @@ select option{background:#0c1d38;color:#fff}
 .ins-card{padding:11px;border-radius:11px;display:flex;align-items:flex-start;gap:9px}
 .ins-ico{width:27px;min-width:27px;height:27px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px}
 .ins-ttl{font-size:10px;font-weight:600;margin-bottom:3px}
-.ins-txt{font-size:9px;color:rgba(255,255,255,.5);line-height:1.55}
+.ins-txt{font-size:9px;color:var(--fg-5);line-height:1.55}
 /* Rankings */
-.sp-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05);margin-bottom:5px}
+.sp-row{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;background:var(--fg-04);border:1px solid var(--fg-05);margin-bottom:5px}
 .sp-rnk{width:24px;height:24px;min-width:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
 /* Tabs */
 .atabs{display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap}
-.atab{padding:5px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:rgba(255,255,255,.48);font-size:9.5px;font-weight:500;cursor:pointer;transition:all .13s;font-family:inherit}
+.atab{padding:5px 12px;border-radius:8px;border:1px solid var(--fg-08);background:var(--fg-04);color:var(--fg-48);font-size:9.5px;font-weight:500;cursor:pointer;transition:all .13s;font-family:inherit}
 .atab.act{background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff;border-color:transparent}
 /* Login */
-.login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0A1628 0%,#0d2040 45%,#060e1c 100%);position:relative;overflow:hidden}
+.login-bg{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--bg-grad);position:relative;overflow:hidden}
 .l-glow1{position:absolute;top:-80px;left:-80px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(0,180,216,.16) 0%,transparent 70%);pointer-events:none}
 .l-glow2{position:absolute;bottom:-80px;right:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(255,215,0,.09) 0%,transparent 70%);pointer-events:none}
 .l-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,180,216,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(0,180,216,.022) 1px,transparent 1px);background-size:54px 54px;pointer-events:none}
-.login-card{width:100%;max-width:385px;padding:26px;border-radius:21px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);backdrop-filter:blur(22px);box-shadow:0 26px 55px rgba(0,0,0,.55);position:relative;z-index:2}
+.login-card{width:100%;max-width:385px;padding:26px;border-radius:21px;background:var(--fg-05);border:1px solid var(--fg-1);backdrop-filter:blur(22px);box-shadow:0 26px 55px rgba(0,0,0,.55);position:relative;z-index:2}
 .l-logo{text-align:center;margin-bottom:20px}
 .l-badge{width:56px;height:56px;border-radius:15px;background:linear-gradient(135deg,rgba(0,180,216,.2),rgba(0,180,216,.05));border:1px solid rgba(0,180,216,.28);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:19px;color:#00B4D8}
 .l-logo h1{font-family:'Rajdhani',sans-serif;font-size:25px;font-weight:700;letter-spacing:.05em}
-.l-logo p{font-size:10.5px;color:rgba(255,255,255,.38);margin-top:2px}
+.l-logo p{font-size:10.5px;color:var(--fg-38);margin-top:2px}
 .vo-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 13px;border-radius:12px;border:1px solid rgba(255,215,0,.36);background:rgba(255,215,0,.08);cursor:pointer;margin-bottom:12px;transition:all .17s;color:inherit;font-family:inherit}
 .vo-btn:hover{transform:scale(1.015);background:rgba(255,215,0,.13)}
 .vo-btn-txt{font-size:11px;font-weight:600;color:#FFD700}
 .ltab-bar{display:flex;border-radius:11px;padding:3px;margin-bottom:17px;background:rgba(0,0,0,.26)}
 .ltab{flex:1;padding:8px;border-radius:8px;border:none;cursor:pointer;font-size:10.5px;font-weight:500;transition:all .16s;font-family:inherit}
 .ltab.act{background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff}
-.ltab:not(.act){background:transparent;color:rgba(255,255,255,.4)}
-.flbl{font-size:8.5px;font-weight:600;color:rgba(255,255,255,.48);margin-bottom:4px;display:block;letter-spacing:.05em}
+.ltab:not(.act){background:transparent;color:var(--fg-4)}
+.flbl{font-size:8.5px;font-weight:600;color:var(--fg-48);margin-bottom:4px;display:block;letter-spacing:.05em}
 .fwrap{position:relative;margin-bottom:12px}
 .fico{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;pointer-events:none}
-.linput{width:100%;padding:10px 12px 10px 32px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;font-size:12px;outline:none;transition:border-color .16s;font-family:inherit}
+.linput{width:100%;padding:10px 12px 10px 32px;border-radius:10px;background:var(--fg-07);border:1px solid var(--fg-1);color:var(--text);font-size:12px;outline:none;transition:border-color .16s;font-family:inherit}
 .linput:focus{border-color:#00B4D8}
 .lbtn{width:100%;padding:11px;border-radius:11px;border:none;background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer;box-shadow:0 4px 18px rgba(0,180,216,.33);transition:all .18s;font-family:inherit}
 .lbtn:hover{transform:scale(1.02)}
 .lerr{padding:8px 11px;border-radius:8px;background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.26);color:#FCA5A5;font-size:9.5px;margin-bottom:10px}
 .demo-tip{padding:7px 11px;border-radius:8px;background:rgba(0,180,216,.09);color:rgba(0,180,216,.78);font-size:9px;margin-bottom:12px;line-height:1.55}
 .otp-row{display:flex;gap:7px;justify-content:center;margin-bottom:12px}
-.obox{width:40px;height:46px;border-radius:9px;background:rgba(255,255,255,.07);border:1px solid rgba(0,180,216,.3);color:#fff;font-size:18px;font-weight:700;text-align:center;outline:none;font-family:inherit}
+.obox{width:40px;height:46px;border-radius:9px;background:var(--fg-07);border:1px solid rgba(0,180,216,.3);color:var(--text);font-size:18px;font-weight:700;text-align:center;outline:none;font-family:inherit}
 .obox:focus{border-color:#00B4D8}
-.empty{text-align:center;padding:20px;color:rgba(255,255,255,.26);font-size:11px;border:1px dashed rgba(255,255,255,.09);border-radius:9px}
+.empty{text-align:center;padding:20px;color:var(--fg-26);font-size:11px;border:1px dashed var(--fg-09);border-radius:9px}
 .gauge-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
 .gauge-label{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 /* Row action buttons */
@@ -200,11 +299,11 @@ select option{background:#0c1d38;color:#fff}
 .toast-wrap{position:fixed;top:16px;right:16px;z-index:500;pointer-events:none}
 .toast-msg{padding:10px 16px;border-radius:10px;background:rgba(10,22,40,.96);border:1px solid rgba(0,180,216,.38);color:#fff;font-size:11.5px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.45);animation:slideInRight .28s ease;max-width:280px;margin-bottom:6px}
 /* Inline edit for KPI10 */
-.ie-input{background:rgba(255,255,255,.07);border:1px solid rgba(0,180,216,.35);border-radius:6px;color:#fff;font-size:9.5px;padding:3px 7px;outline:none;width:70px;font-family:inherit}
+.ie-input{background:var(--fg-07);border:1px solid rgba(0,180,216,.35);border-radius:6px;color:var(--text);font-size:9.5px;padding:3px 7px;outline:none;width:70px;font-family:inherit}
 .ie-input:focus{border-color:#00B4D8}
 .ie-save{padding:3px 9px;border-radius:5px;border:none;background:linear-gradient(135deg,#00B4D8,#0096C7);color:#fff;font-size:8.5px;font-weight:600;cursor:pointer;font-family:inherit}
-.print-btn{display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-size:9px;font-weight:500;cursor:pointer;transition:all .13s;font-family:inherit;white-space:nowrap}
-.print-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.print-btn{display:flex;align-items:center;gap:4px;padding:5px 11px;border-radius:7px;border:1px solid var(--fg-12);background:var(--fg-05);color:var(--fg-6);font-size:9px;font-weight:500;cursor:pointer;transition:all .13s;font-family:inherit;white-space:nowrap}
+.print-btn:hover{background:var(--fg-1);color:var(--text)}
 /* Print */
 @media print{
   .sb,.hdr-user,.add-btn,.kc-right,.print-btn,.date-strip,.hdr-sep,.vo-badge,.sb-toggle,.srch-row,.pages,.row-act{display:none!important}
@@ -234,6 +333,27 @@ select option{background:#0c1d38;color:#fff}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .sync-dot{width:7px;height:7px;border-radius:50%;background:#4ADE80;display:inline-block;margin-left:6px;animation:pulse 2s infinite}
 
+/* Light theme: solid opaque surfaces instead of low-opacity overlays.
+   The --fg-0X tokens are tuned for DARK — a faint white tint reads as "a
+   slightly lighter card" on a navy page. The same faint tint in navy-on-
+   light reads as washed-out and, combined with backdrop-filter blur,
+   looks like frosted glass rather than a clean card. Fixed with explicit
+   solid backgrounds + real borders for every structural surface, and
+   blur removed where it was the main culprit (login card, header). */
+[data-theme="light"] .login-card{background:#FFFFFF;backdrop-filter:none;border-color:#E4E7EC;box-shadow:0 10px 34px rgba(10,22,40,.09)}
+[data-theme="light"] .hdr{background:#FFFFFF;backdrop-filter:none;border-bottom-color:#E4E7EC}
+[data-theme="light"] .sb{background:#FFFFFF;border-right-color:#E4E7EC}
+[data-theme="light"] .kc,[data-theme="light"] .ov-card,[data-theme="light"] .sbox,[data-theme="light"] .cbox,[data-theme="light"] .sp-row,[data-theme="light"] .atab{background:#FFFFFF;border-color:#E4E7EC}
+[data-theme="light"] .kc-hdr{background:#F7F9FC}
+[data-theme="light"] .date-strip,[data-theme="light"] .hdr-user{background:#F4F6F9;border-color:#E4E7EC}
+[data-theme="light"] .srch,[data-theme="light"] .linput,[data-theme="light"] .mfield input,[data-theme="light"] .mfield select,[data-theme="light"] .obox,[data-theme="light"] .ie-input{background:#F7F8FA;border-color:#D8DCE3}
+[data-theme="light"] .twrap{border-color:#E4E7EC}
+[data-theme="light"] .dt th{background:#F0F4F8}
+[data-theme="light"] .dt tr:hover td{background:#F7F8FA}
+[data-theme="light"] .nav-item:hover{background:#F0F2F6}
+[data-theme="light"] .sb-toggle,[data-theme="light"] .print-btn,[data-theme="light"] .pg,[data-theme="light"] .btn-c{background:#F4F6F9;border-color:#E4E7EC}
+[data-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(0,180,216,.35)}
+
 </style>
 </head>
 <body>
@@ -244,35 +364,51 @@ select option{background:#0c1d38;color:#fff}
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getFirestore, collection, addDoc, updateDoc, deleteDoc,
-  doc, onSnapshot, getDocs, serverTimestamp
+  getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc,
+  doc, getDoc, onSnapshot, getDocs, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
-  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
+  GoogleAuthProvider, signInWithPopup
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  getFunctions, httpsCallable
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
+// EC-KPI Dashboard runs as a separate app inside the aispartnerconnect
+// Firebase project (own collections, own Cloud Functions codebase "eckpi",
+// own web app registration) — moved here from the standalone
+// ais-showroom-dashboard project because Cloud Functions require the Blaze
+// plan and aispartnerconnect already has it. ais-showroom-dashboard held
+// no real data (confirmed: auto-generated mock data only), so nothing was
+// migrated — this is a fresh start, not a migration.
 const firebaseConfig = {
-  apiKey: "AIzaSyDav3rI7fTr8KrXYxvnz5LB82CgjRq4v20",
-  authDomain: "ais-showroom-dashboard.firebaseapp.com",
-  projectId: "ais-showroom-dashboard",
-  storageBucket: "ais-showroom-dashboard.firebasestorage.app",
-  messagingSenderId: "175667492150",
-  appId: "1:175667492150:web:cb124eb267b4689e6a2f97"
+  apiKey: "AIzaSyC5CixFOa1rrCCbSEBGDagW4mC3isjyrX0",
+  authDomain: "aispartnerconnect.firebaseapp.com",
+  projectId: "aispartnerconnect",
+  storageBucket: "aispartnerconnect.firebasestorage.app",
+  messagingSenderId: "701648096845",
+  appId: "1:701648096845:web:352611ca29dcf53c7fd604"
 };
 
 const _app  = initializeApp(firebaseConfig);
 const _db   = getFirestore(_app);
 const _auth = getAuth(_app);
+const _fns  = getFunctions(_app, 'asia-south1');
 
 window._fb = {
   db:_db, auth:_auth,
-  collection, addDoc, updateDoc, deleteDoc,
-  doc, onSnapshot, getDocs, serverTimestamp,
-  signInWithEmailAndPassword, onAuthStateChanged, signOut
+  collection, addDoc, updateDoc, deleteDoc, setDoc,
+  doc, getDoc, onSnapshot, getDocs, query, where, serverTimestamp,
+  signInWithEmailAndPassword, onAuthStateChanged, signOut,
+  signInWithGoogle: () => signInWithPopup(_auth, new GoogleAuthProvider()),
+  callBootstrapLegacyUser: () => httpsCallable(_fns, 'bootstrapLegacyUser')(),
+  callBootstrapInitialCentres: () => httpsCallable(_fns, 'bootstrapInitialCentres')(),
+  callSyncExperienceCentreSheet: (ecId) => httpsCallable(_fns, 'syncExperienceCentreSheet')({ ecId }),
 };
 window._fbReady = true;
 window.dispatchEvent(new Event('fbReady'));
-console.log('[Firebase] ais-showroom-dashboard ready');
+console.log('[Firebase] aispartnerconnect (EC-KPI Dashboard app) ready');
 
 </script>
 
@@ -283,8 +419,58 @@ console.log('[Firebase] ais-showroom-dashboard ready');
 <!-- App -->
 <script>
 'use strict';
-const {useState,useMemo,useCallback,useEffect}=React;
+const {useState,useMemo,useCallback,useEffect,useRef}=React;
 const h=React.createElement;
+
+// ── PWA install support ───────────────────────────────────────
+// Chrome/Edge/Android fire beforeinstallprompt when the app meets
+// installability criteria (manifest + service worker + HTTPS). We stash
+// the event instead of letting the browser show its own mini-infobar, so
+// InstallBanner below can show our own prompt immediately on load.
+window._installPromptEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  window._installPromptEvent = e;
+  window.dispatchEvent(new Event('eckpiCanInstall'));
+});
+window.addEventListener('appinstalled', () => { window._installPromptEvent = null; });
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+function InstallBanner(){
+  const[visible,setVisible]=useState(false);
+  const[dismissed,setDismissed]=useState(()=>sessionStorage.getItem('eckpi-install-dismissed')==='1');
+  const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+
+  useEffect(()=>{
+    if(window._installPromptEvent) setVisible(true);
+    const onCanInstall=()=>setVisible(true);
+    window.addEventListener('eckpiCanInstall', onCanInstall);
+    return ()=>window.removeEventListener('eckpiCanInstall', onCanInstall);
+  },[]);
+
+  if(isStandalone || dismissed || !visible || !window._installPromptEvent) return null;
+
+  const install = async () => {
+    const evt = window._installPromptEvent;
+    if(!evt) return;
+    evt.prompt();
+    await evt.userChoice;
+    window._installPromptEvent = null;
+    setVisible(false);
+  };
+  const dismiss = () => {
+    sessionStorage.setItem('eckpi-install-dismissed','1');
+    setDismissed(true);
+  };
+
+  return h('div',{style:{position:'fixed',top:12,left:'50%',transform:'translateX(-50%)',zIndex:400,display:'flex',alignItems:'center',gap:10,padding:'9px 12px 9px 16px',borderRadius:12,background:'var(--surface)',border:'1px solid rgba(0,180,216,.35)',boxShadow:'0 12px 30px rgba(0,0,0,.35)'}},
+    h('span',{style:{fontSize:11,fontWeight:600,color:'var(--text)'}},'📲 Install AIS EC-KPI Dashboard for quick access'),
+    h('button',{className:'btn-s',style:{padding:'6px 12px',fontSize:10}, onClick:install},'Install'),
+    h('button',{className:'m-close',onClick:dismiss},'×')
+  );
+}
 
 
 // ═══════════════════════════════════════════════════════════
@@ -292,17 +478,17 @@ const h=React.createElement;
 // ═══════════════════════════════════════════════════════════
 const SVG_W=420,SVG_H=180,PAD={t:10,r:14,b:28,l:36};
 
-function svgTxt(x,y,txt,style={}){return h('text',{x,y,textAnchor:style.anchor||'middle',fontSize:style.size||9,fill:style.fill||'rgba(255,255,255,.42)',dominantBaseline:'middle',...style},txt);}
+function svgTxt(x,y,txt,style={}){return h('text',{x,y,textAnchor:style.anchor||'middle',fontSize:style.size||9,fill:style.fill||'var(--fg-42)',dominantBaseline:'middle',...style},txt);}
 function gridLines(xs,ys){
   return h('g',null,
-    ys.map((y,i)=>h('line',{key:'h'+i,x1:PAD.l,x2:SVG_W-PAD.r,y1:y,y2:y,stroke:'rgba(255,255,255,.05)',strokeWidth:1})),
-    xs.map((x,i)=>h('line',{key:'v'+i,x1:x,x2:x,y1:PAD.t,y2:SVG_H-PAD.b,stroke:'rgba(255,255,255,.03)',strokeWidth:1}))
+    ys.map((y,i)=>h('line',{key:'h'+i,x1:PAD.l,x2:SVG_W-PAD.r,y1:y,y2:y,stroke:'var(--fg-05)',strokeWidth:1})),
+    xs.map((x,i)=>h('line',{key:'v'+i,x1:x,x2:x,y1:PAD.t,y2:SVG_H-PAD.b,stroke:'var(--fg-03)',strokeWidth:1}))
   );
 }
 
 // Bar Chart (vertical)
 function BarChart({data,keys,colors,barColors,height=SVG_H,labels,showLegend,refLine}){
-  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'var(--fg-25)'},'No data yet'));
   const W=SVG_W,H=height,pl=PAD.l,pr=PAD.r,pt=PAD.t,pb=PAD.b;
   const maxV=Math.max(...data.flatMap(d=>keys.map(k=>d[k]||0)),1);
   const chartH=H-pt-pb,chartW=W-pl-pr;
@@ -313,7 +499,7 @@ function BarChart({data,keys,colors,barColors,height=SVG_H,labels,showLegend,ref
   const yVals=Array.from({length:yTicks+1},(_,i)=>Math.round(maxV*i/yTicks));
   return h('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,style:{overflow:'visible'}},
     // grid
-    ys.map((y,i)=>h('line',{key:'g'+i,x1:pl,x2:W-pr,y1:y,y2:y,stroke:'rgba(255,255,255,.05)',strokeWidth:1})),
+    ys.map((y,i)=>h('line',{key:'g'+i,x1:pl,x2:W-pr,y1:y,y2:y,stroke:'var(--fg-05)',strokeWidth:1})),
     // y labels
     yVals.map((v,i)=>svgTxt(pl-4,ys[i],v,{anchor:'end',size:8})),
     // ref line
@@ -339,7 +525,7 @@ function BarChart({data,keys,colors,barColors,height=SVG_H,labels,showLegend,ref
 
 // Horizontal Bar Chart
 function HBarChart({data,height=180}){
-  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'var(--fg-25)'},'No data yet'));
   const W=SVG_W,H=height,pl=60,pr=30,pt=8,pb=8;
   const maxV=Math.max(...data.map(d=>d.v||0),1);
   const rowH=(H-pt-pb)/data.length;
@@ -347,13 +533,13 @@ function HBarChart({data,height=180}){
   const chartW=W-pl-pr;
   const ac=v=>v>=90?'#4ADE80':v>=70?'#FFD700':'#F87171';
   return h('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H},
-    h('line',{x1:pl,x2:pl,y1:pt,y2:H-pb,stroke:'rgba(255,255,255,.06)',strokeWidth:1}),
+    h('line',{x1:pl,x2:pl,y1:pt,y2:H-pb,stroke:'var(--fg-06)',strokeWidth:1}),
     data.map((d,i)=>{
       const y=pt+i*rowH+rowH/2;
       const bw=Math.max(2,(d.v/maxV)*chartW);
       return h('g',{key:i},
-        svgTxt(pl-4,y,String(d.name||'').split(' ')[0],{anchor:'end',size:8.5,fill:'rgba(255,255,255,.6)'}),
-        h('rect',{x:pl,y:y-barH/2,width:chartW,height:barH,fill:'rgba(255,255,255,.04)',rx:3}),
+        svgTxt(pl-4,y,String(d.name||'').split(' ')[0],{anchor:'end',size:8.5,fill:'var(--fg-6)'}),
+        h('rect',{x:pl,y:y-barH/2,width:chartW,height:barH,fill:'var(--fg-04)',rx:3}),
         h('rect',{x:pl,y:y-barH/2,width:bw,height:barH,fill:ac(d.v),rx:3}),
         svgTxt(pl+bw+4,y,d.v+'%',{anchor:'start',size:8,fill:ac(d.v)})
       );
@@ -363,7 +549,7 @@ function HBarChart({data,height=180}){
 
 // Area / Line Chart
 function AreaChart({data,color='#00B4D8',height=SVG_H,fill=true}){
-  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'var(--fg-25)'},'No data yet'));
   const W=SVG_W,H=height,pl=PAD.l,pr=PAD.r,pt=PAD.t,pb=PAD.b;
   const maxV=Math.max(...data.map(d=>d.v||0),1);
   const chartH=H-pt-pb,chartW=W-pl-pr;
@@ -377,7 +563,7 @@ function AreaChart({data,color='#00B4D8',height=SVG_H,fill=true}){
   return h('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H,style:{overflow:'visible'}},
     h('defs',null,h('linearGradient',{id:gradId,x1:'0',y1:'0',x2:'0',y2:'1'},
       h('stop',{offset:'5%',stopColor:color,stopOpacity:.28}),h('stop',{offset:'95%',stopColor:color,stopOpacity:0}))),
-    ys.map((y,i)=>h('line',{key:'g'+i,x1:pl,x2:W-pr,y1:y,y2:y,stroke:'rgba(255,255,255,.05)',strokeWidth:1})),
+    ys.map((y,i)=>h('line',{key:'g'+i,x1:pl,x2:W-pr,y1:y,y2:y,stroke:'var(--fg-05)',strokeWidth:1})),
     ys.map((v,i)=>svgTxt(pl-4,ys[i],Math.round(maxV*i/yTicks),{anchor:'end',size:8})),
     fill&&pts.length>1&&h('path',{d:areaD,fill:`url(#${gradId})`}),
     pts.length>1&&h('path',{d:pathD,fill:'none',stroke:color,strokeWidth:2}),
@@ -387,7 +573,7 @@ function AreaChart({data,color='#00B4D8',height=SVG_H,fill=true}){
 
 // Multi-line Chart
 function LineChart({data,series,height=SVG_H}){
-  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'var(--fg-25)'},'No data yet'));
   const W=SVG_W,H=height,pl=PAD.l,pr=PAD.r,pt=PAD.t,pb=PAD.b;
   const allVals=data.flatMap(d=>series.map(s=>d[s.k]||0));
   const maxV=Math.max(...allVals,1);
@@ -397,20 +583,20 @@ function LineChart({data,series,height=SVG_H}){
   const yTicks=3;
   const ys=Array.from({length:yTicks+1},(_,i)=>pt+chartH*(1-i/yTicks));
   return h('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',height:H},
-    ys.map((yy,i)=>h('line',{key:'g'+i,x1:pl,x2:W-pr,y1:yy,y2:yy,stroke:'rgba(255,255,255,.05)',strokeWidth:1})),
+    ys.map((yy,i)=>h('line',{key:'g'+i,x1:pl,x2:W-pr,y1:yy,y2:yy,stroke:'var(--fg-05)',strokeWidth:1})),
     ys.map((yy,i)=>svgTxt(pl-4,yy,Math.round(maxV*i/yTicks),{anchor:'end',size:8})),
     series.map(s=>h('g',{key:s.k},
       h('path',{d:data.map((d,i)=>`${i===0?'M':'L'}${x(i)},${y(d[s.k]||0)}`).join(' '),fill:'none',stroke:s.color,strokeWidth:2}),
       data.map((d,i)=>h('circle',{key:i,cx:x(i),cy:y(d[s.k]||0),r:3,fill:s.color}))
     )),
     data.map((d,i)=>svgTxt(x(i),H-pb/2+4,d.label||'',{size:8})),
-    series.map((s,i)=>h('g',{key:s.k,transform:`translate(${pl+i*70},${H-2})`},h('circle',{cx:3,cy:-3,r:3,fill:s.color}),svgTxt(9,-3,s.name,{anchor:'start',size:8,fill:'rgba(255,255,255,.55)'})))
+    series.map((s,i)=>h('g',{key:s.k,transform:`translate(${pl+i*70},${H-2})`},h('circle',{cx:3,cy:-3,r:3,fill:s.color}),svgTxt(9,-3,s.name,{anchor:'start',size:8,fill:'var(--fg-55)'})))
   );
 }
 
 // Radar Chart
 function RadarChart({data,color='#00B4D8',height=180}){
-  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'var(--fg-25)'},'No data yet'));
   const N=data.length;const cx=SVG_W/2,cy=height/2,r=Math.min(cx,cy)-28;
   const angle=i=>(i/N)*2*Math.PI-Math.PI/2;
   const px=(i,rr)=>cx+rr*Math.cos(angle(i));
@@ -418,19 +604,19 @@ function RadarChart({data,color='#00B4D8',height=180}){
   const circles=[0.25,0.5,0.75,1];
   const maxV=Math.max(...data.map(d=>d.fm||5));
   return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},
-    circles.map((f,ci)=>h('polygon',{key:ci,points:data.map((_,i)=>`${px(i,r*f)},${py(i,r*f)}`).join(' '),fill:'none',stroke:'rgba(255,255,255,.08)',strokeWidth:1})),
-    data.map((_,i)=>h('line',{key:'s'+i,x1:cx,y1:cy,x2:px(i,r),y2:py(i,r),stroke:'rgba(255,255,255,.06)',strokeWidth:1})),
+    circles.map((f,ci)=>h('polygon',{key:ci,points:data.map((_,i)=>`${px(i,r*f)},${py(i,r*f)}`).join(' '),fill:'none',stroke:'var(--fg-08)',strokeWidth:1})),
+    data.map((_,i)=>h('line',{key:'s'+i,x1:cx,y1:cy,x2:px(i,r),y2:py(i,r),stroke:'var(--fg-06)',strokeWidth:1})),
     h('polygon',{points:data.map((d,i)=>`${px(i,r*(d.s/maxV))},${py(i,r*(d.s/maxV))}`).join(' '),fill:color+'2e',stroke:color,strokeWidth:2}),
     data.map((d,i)=>{
       const lx=px(i,r+14),ly=py(i,r+14);
-      return h('g',{key:i},svgTxt(lx,ly-5,d.p||d.label,{size:8.5,fill:'rgba(255,255,255,.5)'}),svgTxt(lx,ly+5,d.s,{size:8,fill:color}));
+      return h('g',{key:i},svgTxt(lx,ly-5,d.p||d.label,{size:8.5,fill:'var(--fg-5)'}),svgTxt(lx,ly+5,d.s,{size:8,fill:color}));
     })
   );
 }
 
 // Pie / Donut Chart — vertical legend for 5+ slices
 function PieChart({data,inner=0,height=170}){
-  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'rgba(255,255,255,.25)'},'No data yet'));
+  if(!data||!data.length)return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},h('text',{x:SVG_W/2,y:height/2,textAnchor:'middle',fontSize:10,fill:'var(--fg-25)'},'No data yet'));
   const hasMany=data.length>=5;
   const cx=hasMany?SVG_W*0.42:SVG_W/2;
   const cy=(height-18)/2;
@@ -454,7 +640,7 @@ function PieChart({data,inner=0,height=170}){
     return{...d,path,lx,ly,pct};
   });
   return h('svg',{viewBox:`0 0 ${SVG_W} ${height}`,width:'100%',height},
-    slices.map((s,i)=>h('path',{key:i,d:s.path,fill:s.fill||s.color||'#00B4D8',stroke:'#0A1628',strokeWidth:2})),
+    slices.map((s,i)=>h('path',{key:i,d:s.path,fill:s.fill||s.color||'#00B4D8',stroke:'var(--bg)',strokeWidth:2})),
     slices.map((s,i)=>s.pct>6&&svgTxt(s.lx,s.ly,s.pct+'%',{size:8,fill:'#fff'})),
     hasMany
       ?slices.map((s,i)=>h('g',{key:'l'+i,transform:`translate(${SVG_W*0.86},${12+i*(height-24)/Math.max(data.length-1,1)})`},h('rect',{x:0,y:-5,width:7,height:7,fill:s.fill||s.color||'#00B4D8',rx:1}),svgTxt(10,0,(s.name||s.label||'').slice(0,11),{anchor:'start',size:8})))
@@ -466,13 +652,13 @@ function Gauge({pct,color,size=100,label}){
   const c=color||(pct>=80?'#4ADE80':pct>=60?'#FFD700':'#F87171');
   return h('div',{className:'gauge-wrap',style:{width:size,height:size}},
     h('svg',{viewBox:'0 0 100 100',width:size,height:size},
-      h('circle',{cx:50,cy:50,r,fill:'none',stroke:'rgba(255,255,255,.07)',strokeWidth:9}),
+      h('circle',{cx:50,cy:50,r,fill:'none',stroke:'var(--fg-07)',strokeWidth:9}),
       h('circle',{cx:50,cy:50,r,fill:'none',stroke:c,strokeWidth:9,
         strokeDasharray:`${dash} ${circ}`,strokeLinecap:'round',
         style:{transformOrigin:'center',transform:'rotate(-90deg)',transition:'stroke-dasharray .6s'}})),
     h('div',{className:'gauge-label'},
       h('span',{style:{fontSize:size*.18,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:c,lineHeight:1}},pct+'%'),
-      label&&h('span',{style:{fontSize:8,color:'rgba(255,255,255,.38)',marginTop:1}},label))
+      label&&h('span',{style:{fontSize:8,color:'var(--fg-38)',marginTop:1}},label))
   );
 }
 
@@ -486,17 +672,49 @@ function Bdg({v,cls}){
 
 
 // ═══════════════════════════════════════════════════════════
-// EC CONFIGURATION & USER ROLES
+// EC CONFIGURATION & USER ROLES — Firestore-backed (Settings → Experience
+// Centres manages this; adding a new centre needs no code change).
 // ═══════════════════════════════════════════════════════════
-const EC_CONFIG = {
-  'sanju.gupta@aisglass.com':   { role:'Admin',   ecs:['bangalore','delhi'],  name:'Sanju Gupta' },
-  'rajath.m@aisglass.com':      { role:'Manager', ecs:['bangalore'],           name:'Rajath M' },
-  'chikimiki.ahmed@aisglass.com':{ role:'Manager', ecs:['delhi'],              name:'Chikimiki Ahmed' },
-};
-const EC_LABELS = { bangalore:'Bangalore EC', delhi:'Delhi EC' };
 
-function getUserConfig(email) {
-  return EC_CONFIG[email] || { role:'Viewer', ecs:['bangalore','delhi'], name: email?.split('@')[0] || 'Viewer' };
+// Loads (and, for the handful of pre-existing accounts, self-provisions once
+// via a Cloud Function) the signed-in user's role + assigned Experience
+// Centres from users/{uid}. Unknown accounts get null — no silent fallback
+// to Viewer-with-access-to-everything like the old hardcoded config did.
+async function loadUserConfig(fbUser) {
+  const { db, doc, getDoc } = window._fb;
+  const ref = doc(db, 'users', fbUser.uid);
+  let snap = await getDoc(ref);
+  if (!snap.exists()) {
+    try {
+      await window._fb.callBootstrapLegacyUser();
+      snap = await getDoc(ref);
+    } catch (e) {
+      console.warn('[Auth] bootstrapLegacyUser:', e.message);
+    }
+  }
+  if (!snap.exists()) return null;
+  const d = snap.data();
+  return { role: d.role, ecs: d.ecIds || [], name: d.name || fbUser.email.split('@')[0] };
+}
+
+// Loads Experience Centre configs (name/city/status/sheet connection) for
+// the given ids. Admin passes every ec it manages; a manager passes just
+// their own. Replaces the old hardcoded EC_LABELS lookup.
+async function loadExperienceCentres(ecIds) {
+  const { db, doc, getDoc } = window._fb;
+  const results = await Promise.all(ecIds.map(async (id) => {
+    const snap = await getDoc(doc(db, 'experienceCentres', id));
+    return snap.exists() ? { id, ...snap.data() } : null;
+  }));
+  return results.filter(Boolean);
+}
+
+async function loadAllExperienceCentres() {
+  const { db, collection, getDocs } = window._fb;
+  const snap = await getDocs(collection(db, 'experienceCentres'));
+  const rows = [];
+  snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+  return rows;
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -508,29 +726,73 @@ const PLAN_COLLECTION = 'ec_sales_plans';
 // Subscribe to KPI data for given ecIds
 // Returns unsubscribe function
 function subscribeKpiData(ecIds, onData) {
-  const { db, collection, onSnapshot } = window._fb;
-  const col = collection(db, KPI_COLLECTION);
-  return onSnapshot(col, snap => {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  // Scoped by ecId server-side — an unfiltered collection listen would be
+  // rejected outright by Firestore's rules for a manager (their read rule
+  // depends on resource.data.ecId, which Firestore can't verify holds for
+  // every document in an unconstrained list operation), even though it
+  // passes for an admin whose rule short-circuits to true regardless.
+  const q = query(collection(db, KPI_COLLECTION), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
     const rows = [];
-    snap.forEach(d => {
-      const data = d.data();
-      if (ecIds.includes(data.ecId)) rows.push({ id: d.id, ...data });
-    });
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
     onData(rows);
-  }, err => console.error('Firestore KPI error:', err));
+  }, err => { console.error('Firestore KPI error:', err); onData([]); });
 }
 
 function subscribePlanData(ecIds, onData) {
-  const { db, collection, onSnapshot } = window._fb;
-  const col = collection(db, PLAN_COLLECTION);
-  return onSnapshot(col, snap => {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  const q = query(collection(db, PLAN_COLLECTION), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
     const rows = [];
-    snap.forEach(d => {
-      const data = d.data();
-      if (ecIds.includes(data.ecId)) rows.push({ id: d.id, ...data });
-    });
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
     onData(rows);
-  }, err => console.error('Firestore Plan error:', err));
+  }, err => { console.error('Firestore Plan error:', err); onData([]); });
+}
+
+// Google-Sheet-derived data (written only by the sync Cloud Functions).
+// Server-side filtered by ecId (unlike the two functions above, which fetch
+// the whole collection — fine at their scale, not at ec_leads' 5000+ rows).
+function subscribeLeads(ecIds, onData) {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  const q = query(collection(db, 'ec_leads'), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
+    const rows = [];
+    snap.forEach(d => { const data = d.data(); if (!data._stale) rows.push({ id: d.id, ...data }); });
+    onData(rows);
+  }, err => console.error('Firestore leads error:', err));
+}
+function subscribeVisits(ecIds, onData) {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  const q = query(collection(db, 'ec_visits'), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
+    const rows = [];
+    snap.forEach(d => { const data = d.data(); if (!data._stale) rows.push({ id: d.id, ...data }); });
+    onData(rows);
+  }, err => console.error('Firestore visits error:', err));
+}
+
+// ─ Custom KPI modules (admin-defined, Settings → Custom KPI Modules) ─
+// Definitions are global (same module shape in every centre, like KPI 4-11);
+// entries are per-centre. Scoped by ecId only (not also kpiId) to avoid
+// needing a composite index — small per-module volumes make client-side
+// filtering by kpiId cheap, same pattern as byType() on ec_kpi_data.
+function subscribeCustomKpiDefs(onData) {
+  const { db, collection, onSnapshot } = window._fb;
+  return onSnapshot(collection(db, 'ec_custom_kpis'), snap => {
+    const rows = [];
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+    onData(rows);
+  }, err => console.error('Firestore custom KPI defs error:', err));
+}
+function subscribeCustomKpiData(ecIds, onData) {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  const q = query(collection(db, 'ec_custom_kpi_data'), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
+    const rows = [];
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+    onData(rows);
+  }, err => { console.error('Firestore custom KPI data error:', err); onData([]); });
 }
 
 async function fsAdd(colName, data) {
@@ -552,218 +814,21 @@ async function fsDelete(colName, id) {
   return deleteDoc(doc(db, colName, id));
 }
 
-async function fsCount(colName) {
-  const { db, collection, getDocs } = window._fb;
-  const snap = await getDocs(collection(db, colName));
-  return snap.size;
-}
-
 // ═══════════════════════════════════════════════════════════
-// SEED DATA GENERATORS (per EC)
+// SHARED OPTION LISTS — used by KPI 4-11 manual-entry modals.
+// KPI 4-11 stay Firestore-managed (no Google Sheet data exists for them —
+// see Phase 2 data mapping); these are just dropdown choices, not seed data.
 // ═══════════════════════════════════════════════════════════
-const SPS_BLR = ['Rahul Nair','Priya Menon','Arun Kumar','Deepa Iyer','Karthik S'];
-const SPS_DEL = ['Rajesh Kumar','Priya Sharma','Amit Singh','Neha Patel','Vikram Rao'];
-// Generic SPS for KPI modal dropdowns (combined list, deduped)
-const SPS = [...new Set([...SPS_BLR, ...SPS_DEL])];
-const FIRMS = ['Studio Aura','Design Matrix','Blueprint Co','Archform India','Vertex Architects','Space Lab'];
-const ARCHS_BLR = ['Ar. Sunita Rao','Ar. Ravi Pillai','Ar. Anjali Kumar','Ar. Deepak Nair','Ar. Pooja Menon'];
-const ARCHS_DEL = ['Ar. Sunita Mehta','Ar. Ravi Sharma','Ar. Anjali Gupta','Ar. Deepak Singh','Ar. Pooja Verma'];
-const SOURCES  = ['Website','Social Media','Google Ads','Referral','Email Campaign'];
-const INV_CATS = ['Cold Calls','Existing Relationships','Events','Referrals'];
-const PURPOSES = ['Product Enquiry','Purchase','After Sales','General Browse','Specification Review'];
+const SPS = ['Rahul Nair','Priya Menon','Arun Kumar','Deepa Iyer','Karthik S','Rajesh Kumar','Priya Sharma','Amit Singh','Neha Patel','Vikram Rao'];
 const TOPICS   = ['Glass Types & Properties','Solar Control Glass','Acoustic Glass','Safety Glass','Decorative Glass','Customer Handling'];
 const PARAMS_SW = ['Cleanliness','Lighting','Display Arrangement','Ambience','Working Equipment','Safety'];
 const PARAMS_AU = ['Compliance','Documentation','Safety','Display Standards','Customer Service'];
 const EXP_CATS  = ['Utilities','Maintenance','Hospitality','Marketing Materials','Miscellaneous'];
-const EXP_BUDS  = [25000,15000,20000,30000,10000];
-const TYPES_FF  = ['New','Repeat','Referral','Walk-in'];
 const AREAS = ['Lead Generation','Conversion Rate','Revenue','Architect Visits','Customer NPS',
                'Training Completion','Footfall','Follow-ups','New Accounts','Proposals Sent',
                'Customer Retention','Repeat Visits','Events Attended','Product Demos','Collections'];
 
-const rnd  = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
-const pick = arr  => arr[Math.floor(Math.random()*arr.length)];
-const fdStr= d    => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const rdDate=(s,e) => { const d=new Date(s.getTime()+Math.random()*(e.getTime()-s.getTime())); return fdStr(d); };
-const fmtM = v    => '₹'+Number(v).toLocaleString('en-IN');
-
-async function seedEC(ecId, userEmail) {
-  const sps    = ecId==='bangalore' ? SPS_BLR : SPS_DEL;
-  const archs  = ecId==='bangalore' ? ARCHS_BLR : ARCHS_DEL;
-  // Bangalore is slightly lower traffic (new EC), Delhi is established
-  const leadMult  = ecId==='bangalore' ? 0.8 : 1.0;
-  const footMult  = ecId==='bangalore' ? 0.7 : 1.0;
-  const months = [
-    [new Date('2025-10-01'), new Date('2025-10-31')],
-    [new Date('2025-11-01'), new Date('2025-11-30')],
-    [new Date('2025-12-01'), new Date('2025-12-31')],
-  ];
-  const NAMES = ['Priya','Ankit','Ravi','Meena','Suresh','Deepa','Mohan','Sonal','Kiran','Varun'];
-  const SNAMES= ['Sharma','Gupta','Kumar','Patel','Iyer','Nair','Singh','Mehta','Joshi','Shah'];
-  const rows  = [];
-
-  months.forEach(([s,e]) => {
-    // KPI 1 — Leads
-    const lCount = Math.round(rnd(18,24)*leadMult);
-    for(let i=0;i<lCount;i++){
-      const cv=Math.random()>.38;
-      rows.push({ ecId, kpiType:'leads', date:rdDate(s,e),
-        leadSource:pick(SOURCES), leadName:pick(NAMES)+' '+pick(SNAMES),
-        contact:'+91 9'+rnd(1e8,9.9e8), status:cv?'Converted':pick(['Qualified','In Progress','Cold']),
-        convertedToVisit:cv, salesperson:pick(sps), createdBy:userEmail });
-    }
-    // KPI 2 — Architect invitations
-    for(let i=0;i<18;i++){
-      const v=Math.random()>.3;
-      rows.push({ ecId, kpiType:'archs', date:rdDate(s,e),
-        architectName:pick(archs), firmName:pick(FIRMS), invitationCategory:pick(INV_CATS),
-        plannedDate:rdDate(s,new Date(e.getTime()+7*864e5)),
-        actualDate:v?rdDate(s,e):null,
-        status:v?'Visited':pick(['Scheduled','Pending','Rescheduled']),
-        convertedToVisit:v, salesperson:pick(sps), createdBy:userEmail });
-    }
-    // KPI 3 — Footfall
-    for(let d=1;d<=31;d++){
-      const dt=new Date(s.getFullYear(),s.getMonth(),d);
-      if(dt>e) break;
-      const cnt=Math.round(rnd(3,11)*footMult);
-      for(let i=0;i<cnt;i++){
-        rows.push({ ecId, kpiType:'footfall', date:fdStr(dt),
-          name:pick(NAMES)+' '+pick(SNAMES), contact:'+91 9'+rnd(1e8,9.9e8),
-          customerType:pick(TYPES_FF), timeIn:rnd(9,17)+':00', timeOut:rnd(10,18)+':00',
-          purpose:pick(PURPOSES), salesperson:pick(sps), createdBy:userEmail });
-      }
-    }
-    // KPI 4 — Showroom scores
-    PARAMS_SW.forEach(param => {
-      for(let d=1;d<=31;d+=2){
-        const dt=new Date(s.getFullYear(),s.getMonth(),d);
-        if(dt>e||dt.getDay()===0) continue;
-        // Bangalore slightly lower scores (newer EC)
-        const sc = ecId==='bangalore' ? rnd(5,9) : rnd(6,10);
-        rows.push({ ecId, kpiType:'showroom', date:fdStr(dt), parameter:param,
-          score:sc, remarks:sc>=8?'All good':'Minor issue noted', checkedBy:pick(sps), createdBy:userEmail });
-      }
-    });
-    // KPI 5 — Data management
-    for(let d=1;d<=31;d++){
-      const dt=new Date(s.getFullYear(),s.getMonth(),d);
-      if(dt>e||dt.getDay()===0) break;
-      const compliance = ecId==='bangalore' ? 0.22 : 0.18;
-      rows.push({ ecId, kpiType:'datamgmt', date:fdStr(dt), dueDate:fdStr(dt), submissionDate:fdStr(dt),
-        reportType:'Daily Report', status:Math.random()>compliance?'On Time':Math.random()>.5?'Late':'Missing',
-        submittedBy:pick(sps), createdBy:userEmail });
-    }
-    for(let w=0;w<4;w++){
-      const dt=new Date(s.getFullYear(),s.getMonth(),7*w+7);
-      if(dt>e) break;
-      rows.push({ ecId, kpiType:'datamgmt', date:fdStr(dt), dueDate:fdStr(dt), submissionDate:fdStr(dt),
-        reportType:'Weekly MIS', status:Math.random()>.14?'On Time':'Late',
-        submittedBy:pick(sps), createdBy:userEmail });
-    }
-    rows.push({ ecId, kpiType:'datamgmt',
-      date:fdStr(new Date(s.getFullYear(),s.getMonth(),2)),
-      dueDate:fdStr(new Date(s.getFullYear(),s.getMonth(),2)),
-      submissionDate:fdStr(new Date(s.getFullYear(),s.getMonth(),rnd(2,4))),
-      reportType:'Monthly Report', status:Math.random()>.2?'On Time':'Late',
-      submittedBy:pick(sps), createdBy:userEmail });
-    // KPI 6 — Skills
-    sps.forEach(sp => {
-      for(let i=0;i<rnd(1,3);i++){
-        const sc=rnd(55,98);
-        rows.push({ ecId, kpiType:'skills', date:rdDate(s,e), salesperson:sp,
-          trainingTopic:pick(TOPICS), assessmentScore:sc,
-          certification:sc>=75?'Completed':'In Progress',
-          nextTrainingDue:rdDate(e,new Date(e.getTime()+30*864e5)), createdBy:userEmail });
-      }
-    });
-    // KPI 7 — Architect feedback
-    for(let i=0;i<15;i++){
-      const r=rnd(3,5); const cat=r>=4?'Positive':r===3?'Neutral':'Negative';
-      rows.push({ ecId, kpiType:'archFb', date:rdDate(s,e),
-        name:pick(archs), firmName:pick(FIRMS), rating:r,
-        feedbackText:r>=4?'Excellent product knowledge!':r===3?'Good visit, could be more organised.':'Needs improvement.',
-        category:cat, salesperson:pick(sps),
-        parameters:{productKnowledge:rnd(Math.max(r-1,1),5),presentation:rnd(Math.max(r-1,1),5),hospitality:rnd(Math.max(r-1,1),5),overallExperience:r},
-        createdBy:userEmail });
-    }
-    // KPI 8 — Expenses (Bangalore slightly different budget profile)
-    EXP_CATS.forEach((cat,ci) => {
-      const bud  = ecId==='bangalore' ? Math.round(EXP_BUDS[ci]*0.85) : EXP_BUDS[ci];
-      const n    = rnd(2,4);
-      const pe   = Math.floor(bud/n);
-      for(let i=0;i<n;i++){
-        const act=Math.floor(pe*(0.72+Math.random()*0.5));
-        rows.push({ ecId, kpiType:'expenses', date:rdDate(s,e), category:cat,
-          description:`${cat} – entry ${i+1}`, budgetAmount:pe, actualAmount:act,
-          variance:pe-act, approvedBy:pick(sps), createdBy:userEmail });
-      }
-    });
-    // KPI 9 — Audits
-    const auDate=rdDate(new Date(s.getFullYear(),s.getMonth(),8),new Date(s.getFullYear(),s.getMonth(),22));
-    PARAMS_AU.forEach(param => {
-      const sc = ecId==='bangalore' ? rnd(11,18) : rnd(13,20);
-      rows.push({ ecId, kpiType:'audits', date:auDate,
-        auditorName:pick(['Mr. Anil Verma','Ms. Rekha Nair','Mr. Suresh Pillai']),
-        parameter:param, score:sc, maxScore:20,
-        findings:sc<16?'Improvement needed':'-', actionTaken:sc<16?'Action initiated':'-',
-        createdBy:userEmail });
-    });
-    // KPI 11 — Customer feedback
-    const FBP=['Amazing showroom experience!','Excellent display and ambience.','Great hospitality!','Very impressed with the variety.'];
-    const FBN=['Good but response time could improve.','Average experience, staff helpful but busy.'];
-    const FBR=['Needs improvement in staff attention.','Response time was very slow.'];
-    const fbCount = Math.round(rnd(22,30)*footMult);
-    for(let i=0;i<fbCount;i++){
-      const r=rnd(3,5);
-      rows.push({ ecId, kpiType:'custFb', date:rdDate(s,e),
-        name:pick(NAMES)+' '+pick(SNAMES), contact:'+91 9'+rnd(1e8,9.9e8),
-        rating:r, feedbackText:r>=4?pick(FBP):r===3?pick(FBN):pick(FBR),
-        staffAttended:pick(sps), createdBy:userEmail,
-        parameters:{productDisplay:rnd(Math.max(r-1,1),5),staffBehavior:rnd(Math.max(r-1,1),5),responseTime:rnd(Math.max(r-2,1),5),solutionProvided:rnd(Math.max(r-1,1),5),overallExperience:r} });
-    }
-  });
-
-  console.log(`[Seed] Uploading ${rows.length} KPI records for ${ecId}...`);
-  const batchSize = 20;
-  for(let i=0; i<rows.length; i+=batchSize){
-    const batch = rows.slice(i, i+batchSize);
-    await Promise.all(batch.map(r => fsAdd(KPI_COLLECTION, r)));
-  }
-  console.log(`[Seed] ${ecId} KPI data done`);
-
-  // KPI 10 — Sales plans
-  const plans = sps.map((sp,si) => ({
-    ecId, salespersonId:`SP00${si+1}`, salespersonName:sp, createdBy:userEmail,
-    lines: Array.from({length:20},(_,i) => {
-      const tv=rnd(20,100), av=Math.floor(tv*(0.58+Math.random()*0.62));
-      const pct=Math.min(Math.round(av/tv*100),160);
-      return { lineNo:i+1, targetArea:AREAS[i%AREAS.length], targetMetric:i%2===0?'Count':'Percentage',
-               targetValue:tv, actualValue:av, achievementPct:pct,
-               status:pct>=90?'On Track':pct>=70?'At Risk':'Below Target',
-               remarks:pct>=90?'Excellent':pct>=70?'Needs attention':'Action required' };
-    })
-  }));
-  await Promise.all(plans.map(p => fsAdd(PLAN_COLLECTION, p)));
-  console.log(`[Seed] ${ecId} sales plans done`);
-}
-
-async function checkAndSeedIfEmpty(userEmail) {
-  try {
-    const count = await fsCount(KPI_COLLECTION);
-    if(count === 0){
-      console.log('[Seed] Collection empty — seeding both ECs...');
-      await seedEC('bangalore', userEmail);
-      await seedEC('delhi', userEmail);
-      console.log('[Seed] Complete!');
-    } else {
-      console.log(`[Seed] Collection has ${count} docs — skipping seed`);
-    }
-  } catch(e) {
-    console.warn('[Seed] Could not check/seed:', e.message);
-  }
-}
-
+const fmtM = v => '₹'+Number(v).toLocaleString('en-IN');
 
 function Toast({msg,onDone}){
   useEffect(()=>{if(!msg)return;const t=setTimeout(onDone,2500);return()=>clearTimeout(t);},[msg]);
@@ -771,14 +836,27 @@ function Toast({msg,onDone}){
   return h('div',{className:'toast-wrap'},h('div',{className:'toast-msg'},msg));
 }
 
+// Live clock — mainly for when the app is running fullscreen (installed as
+// a PWA, or via the browser's fullscreen), where the OS clock isn't visible.
+function LiveClock(){
+  const[now,setNow]=useState(new Date());
+  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(t);},[]);
+  const time=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const date=now.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  return h('div',{style:{display:'flex',flexDirection:'column',alignItems:'flex-end',lineHeight:1.25,marginRight:4}},
+    h('span',{style:{fontSize:11,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:'#00B4D8'}},time),
+    h('span',{style:{fontSize:8,color:'var(--fg-4)'}},date)
+  );
+}
+
 // ══ CONFIRM DIALOG ═══════════════════════════════════════════
 
 function ConfirmDialog({onConfirm,onCancel}){
   return h('div',{className:'mbg',onMouseDown:e=>e.target===e.currentTarget&&onCancel()},
-    h('div',{style:{background:'#0c1d38',borderRadius:14,border:'1px solid rgba(248,113,113,.32)',width:300,padding:'22px 22px',textAlign:'center',boxShadow:'0 24px 50px rgba(0,0,0,.6)'}},
+    h('div',{style:{background:'var(--surface)',borderRadius:14,border:'1px solid rgba(248,113,113,.32)',width:300,padding:'22px 22px',textAlign:'center',boxShadow:'0 24px 50px rgba(0,0,0,.6)'}},
       h('div',{style:{fontSize:28,marginBottom:10}},'🗑'),
-      h('p',{style:{fontSize:13,fontWeight:600,color:'#fff',marginBottom:6}},'Delete this entry?'),
-      h('p',{style:{fontSize:9.5,color:'rgba(255,255,255,.42)',marginBottom:18,lineHeight:1.5}},'This action cannot be undone.'),
+      h('p',{style:{fontSize:13,fontWeight:600,color:'var(--text)',marginBottom:6}},'Delete this entry?'),
+      h('p',{style:{fontSize:9.5,color:'var(--fg-42)',marginBottom:18,lineHeight:1.5}},'This action cannot be undone.'),
       h('div',{style:{display:'flex',gap:8,justifyContent:'center'}},
         h('button',{className:'btn-c',onClick:onCancel},'Cancel'),
         h('button',{className:'btn-del',onClick:onConfirm},'🗑 Delete')
@@ -841,7 +919,40 @@ function useKpiState(col,add,upd,del,showToast){
   return{modal,editRow,confirmId,openAdd,openEdit,closeModal,handleSubmit,handleDelete,confirmDelete,cancelDelete:()=>setConfirmId(null)};
 }
 
-function DataTable({cols,rows,ps=10,onEdit,onDelete}){
+// ── CSV export — used by DataTable's per-table export and Settings' ──
+function csvCell(v){
+  if(v===null||v===undefined) return '';
+  const s = typeof v==='object' ? JSON.stringify(v) : String(v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function rowsToCsv(cols, rows){
+  const header = cols.map(c=>csvCell(c.l||c.k)).join(',');
+  const lines = rows.map(row => cols.map(c=>csvCell(row[c.k])).join(','));
+  return [header, ...lines].join('\r\n');
+}
+function downloadCsv(filename, csvString){
+  const blob = new Blob(['﻿'+csvString], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Schema-less CSV builder for the consolidated Settings export, where rows
+// can come from different KPI types with different field sets — column set
+// is the union of every key seen, rather than a fixed cols[] definition.
+function objectsToCsv(rows){
+  if(!rows.length) return '';
+  const keySet=new Set();
+  rows.forEach(r=>Object.keys(r).forEach(k=>keySet.add(k)));
+  const keys=[...keySet].filter(k=>k!=='id');
+  const header=keys.map(csvCell).join(',');
+  const lines=rows.map(r=>keys.map(k=>csvCell(r[k])).join(','));
+  return [header,...lines].join('\r\n');
+}
+
+function DataTable({cols,rows,ps=10,onEdit,onDelete,exportName}){
   const[page,setPage]=useState(0);
   const[q,setQ]=useState('');
   const filtered=useMemo(()=>q?rows.filter(r=>Object.values(r).some(v=>String(v||'').toLowerCase().includes(q.toLowerCase()))):rows,[rows,q]);
@@ -851,7 +962,8 @@ function DataTable({cols,rows,ps=10,onEdit,onDelete}){
   return h('div',null,
     h('div',{className:'srch-row'},
       h('input',{className:'srch',placeholder:'🔍 Search records...',value:q,onChange:e=>{setQ(e.target.value);setPage(0);}}),
-      h('span',{className:'rec-cnt'},filtered.length+' records')
+      h('span',{className:'rec-cnt'},filtered.length+' records'),
+      h('button',{className:'print-btn',style:{marginLeft:'auto'},onClick:()=>downloadCsv((exportName||'export')+'.csv', rowsToCsv(cols,filtered))},'⬇ Export CSV')
     ),
     h('div',{className:'twrap'},
       h('table',{className:'dt'},
@@ -866,7 +978,7 @@ function DataTable({cols,rows,ps=10,onEdit,onDelete}){
       )
     ),
     pages>1&&h('div',{className:'pages'},
-      h('span',{style:{fontSize:8.5,color:'rgba(255,255,255,.28)'}},`Page ${page+1} / ${pages}`),
+      h('span',{style:{fontSize:8.5,color:'var(--fg-28)'}},`Page ${page+1} / ${pages}`),
       h('div',{style:{display:'flex',gap:3}},
         h('button',{className:'pg',disabled:page===0,onClick:()=>setPage(p=>p-1)},'‹'),
         Array.from({length:Math.min(pages,6)},(_,i)=>{const pg=pages<=6?i:Math.max(0,Math.min(page-2,pages-6))+i;return h('button',{key:pg,className:'pg'+(pg===page?' act':''),onClick:()=>setPage(pg)},pg+1);}),
@@ -878,11 +990,61 @@ function DataTable({cols,rows,ps=10,onEdit,onDelete}){
 
 
 // ═══════════════════════════════════════════════════════════
-// KPI 1 — Online Lead Conversion
+// KPI CARD WRAPPER
 // ═══════════════════════════════════════════════════════════
-// ══ KPI CARD WRAPPER ════════════════════════════════════════
 
-function KCWrap({num,title,badge,children,canEdit,onAdd,defOpen=true,numColor}){
+// ── CSV import (KPI 4-11 manual-entry modules only — never KPI 1-3, which
+// stay read-only sheet-sourced data; importing there would recreate the
+// exact "two competing values for one fact" problem Section 31 rules out).
+function parseCsvClient(text){
+  const rows=[]; let row=[],field='',inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else inQ=false; }
+      else field+=c;
+    } else if(c==='"'){ inQ=true; }
+    else if(c===','){ row.push(field); field=''; }
+    else if(c==='\r'){ }
+    else if(c==='\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+    else field+=c;
+  }
+  if(field.length||row.length){ row.push(field); rows.push(row); }
+  if(!rows.length) return [];
+  const header=rows[0].map(x=>x.trim());
+  return rows.slice(1).filter(r=>r.some(v=>(v||'').trim())).map(r=>{
+    const rec={}; header.forEach((hd,i)=>rec[hd]=(r[i]||'').trim()); return rec;
+  });
+}
+
+function ImportCsvButton({fields, onImport, showToast}){
+  const inputRef=useRef(null);
+  const handleFile=async(e)=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file) return;
+    try{
+      const text=await file.text();
+      const records=parseCsvClient(text);
+      if(!records.length){ showToast('❌ CSV has no data rows.'); return; }
+      // Match CSV columns to this KPI's fields by label first, then by
+      // field name — tolerant of the exact export/import column naming.
+      const mapped=records.map(rec=>{
+        const out={};
+        fields.forEach(f=>{ out[f.n]= rec[f.l] ?? rec[f.n] ?? ''; });
+        return out;
+      });
+      await onImport(mapped);
+      showToast(`✅ Imported ${mapped.length} row(s).`);
+    }catch(err){ showToast('❌ Import failed: '+err.message); }
+  };
+  return h('span',null,
+    h('input',{ref:inputRef,type:'file',accept:'.csv',style:{display:'none'},onChange:handleFile}),
+    h('button',{className:'print-btn',onClick:e=>{e.stopPropagation();inputRef.current?.click();}},'⬆ Import CSV')
+  );
+}
+
+function KCWrap({num,title,badge,children,canEdit,onAdd,defOpen=true,numColor,importFields,onImportRows,showToast}){
   const[open,setOpen]=useState(defOpen);
   return h('div',{className:'kc'},
     h('div',{className:'kc-hdr',onClick:()=>setOpen(!open)},
@@ -891,7 +1053,8 @@ function KCWrap({num,title,badge,children,canEdit,onAdd,defOpen=true,numColor}){
         h('div',{className:'kc-title'},h('p',null,title),badge&&h('span',null,badge))
       ),
       h('div',{className:'kc-right'},
-        canEdit&&onAdd&&open&&h('button',{className:'add-btn',onClick:e=>{e.stopPropagation();onAdd();}},'+ Add'),
+        canEdit&&onAdd&&open&&h('button',{className:'add-btn',onClick:e=>{e.stopPropagation();onAdd();}},'+ Add'),
+        canEdit&&importFields&&onImportRows&&open&&h(ImportCsvButton,{fields:importFields,onImport:onImportRows,showToast}),
         h('span',{className:'chev'},open?'▲':'▼')
       )
     ),
@@ -899,106 +1062,120 @@ function KCWrap({num,title,badge,children,canEdit,onAdd,defOpen=true,numColor}){
   );
 }
 
-function KPI1({data,add,upd,del,canEdit,showToast}){
-  const ks=useKpiState('leads',add,upd,del,showToast);
-  const total=data.length,conv=data.filter(l=>l.convertedToVisit).length,qual=data.filter(l=>l.status!=='Cold').length;
-  const rate=total?Math.round(conv/total*100):0;
-  const srcMap=data.reduce((a,l)=>{if(!a[l.leadSource])a[l.leadSource]={label:l.leadSource.slice(0,8),t:0,c:0};a[l.leadSource].t++;if(l.convertedToVisit)a[l.leadSource].c++;return a},{});
-  const srcData=Object.values(srcMap).map(s=>({label:s.label,total:s.t,conv:s.c}));
-  const cols=[{k:'date',l:'Date'},{k:'leadSource',l:'Source'},{k:'leadName',l:'Name'},{k:'status',l:'Status',r:v=>h(Bdg,{v})},{k:'convertedToVisit',l:'EC Visit',r:v=>v?'✅ Yes':'❌ No'},{k:'salesperson',l:'Salesperson'}];
-  return h(KCWrap,{num:'1',title:'Online Lead Conversion to EC Visit',badge:`${rate}% Conversion · ${total} Leads`,canEdit,onAdd:ks.openAdd},
-    h('div',{className:'sg sg3'},
-      [{n:'Total Leads',v:total,c:'#00B4D8'},{n:'Qualified',v:qual,c:'#4ADE80'},{n:'EC Visits',v:conv,c:'#FFD700'}].map(s=>h('div',{key:s.n,className:'sbox'},h('div',{className:'sval',style:{color:s.c}},s.v),h('div',{className:'slbl'},s.n)))
+// Small badge for a sheet source note, shown on KPI 1-3 since this data is
+// read-only here (edits happen in the Google Sheet, not the dashboard —
+// avoids two competing values for the same fact).
+function SheetSourceNote({tab}){
+  return h('div',{style:{fontSize:8.5,color:'rgba(0,180,216,.55)',marginBottom:10,display:'flex',alignItems:'center',gap:5}},
+    h('span',null,'🔗'), h('span',null,'Source: Google Sheet — '+tab+' (read-only here; edit in the Sheet)')
+  );
+}
+
+const STAGE_CLS = { Won:'bg', Lost:'br', Quoted:'by', Quoting:'by', 'Brand Building':'bb' };
+
+// ═══════════════════════════════════════════════════════════
+// KPI 1 — Lead / Enquiry Conversion (Google Sheet: Exp. Centre Footfall Entries)
+// ═══════════════════════════════════════════════════════════
+function KPI1({leads}){
+  const total=leads.length;
+  const won=leads.filter(l=>l.stage==='Won').length;
+  const lost=leads.filter(l=>l.stage==='Lost').length;
+  const quotedStage=leads.filter(l=>l.stage==='Quoted'||l.stage==='Quoting').length;
+  const reachedQuote=won+lost+quotedStage;
+  // "Won ÷ reached-Quote-stage" — the sheet's own Conversion Analysis tab
+  // documents this as the formula the team actually uses ("as per instruction
+  // of Sandeep Sir... actual conversion is Won/Quote"), not Won/(Won+Lost).
+  const rate=reachedQuote?Math.round(won/reachedQuote*100):0;
+  const srcMap=leads.reduce((a,l)=>{const s=l.sourceOfEnquiry||'Unspecified';if(!a[s])a[s]={label:s,t:0,w:0};a[s].t++;if(l.stage==='Won')a[s].w++;return a},{});
+  const srcData=Object.values(srcMap).sort((a,b)=>b.t-a.t).slice(0,6);
+  const cols=[
+    {k:'createDateTime',l:'Date'},{k:'name',l:'Name'},{k:'customerType',l:'Type'},
+    {k:'territory',l:'Territory'},{k:'sourceOfEnquiry',l:'Source'},
+    {k:'stage',l:'Stage',r:v=>h(Bdg,{v,cls:STAGE_CLS[v]||'bb'})},
+    {k:'quoteValue',l:'Quote (₹L)'},{k:'salesRepresentative',l:'Sales Rep'}
+  ];
+  return h(KCWrap,{num:'1',title:'Lead / Enquiry Conversion',badge:`${rate}% Conversion (Won/Quoted) · ${total} Enquiries`},
+    h(SheetSourceNote,{tab:'Exp. Centre Footfall Entries'}),
+    h('div',{className:'sg sg4'},
+      [{n:'Total Enquiries',v:total,c:'#00B4D8'},{n:'Reached Quote',v:reachedQuote,c:'#FFD700'},{n:'Won',v:won,c:'#4ADE80'},{n:'Lost',v:lost,c:'#F87171'}]
+        .map(s=>h('div',{key:s.n,className:'sbox'},h('div',{className:'sval',style:{color:s.c}},s.v),h('div',{className:'slbl'},s.n)))
     ),
     h('div',{className:'cr cr2'},
-      h('div',{className:'cbox'},h('div',{className:'clbl'},'LEAD FUNNEL'),
-        h(BarChart,{data:[{label:'Total',total:total},{label:'Qualified',total:qual},{label:'EC Visits',total:conv}],keys:['total'],colors:['#00B4D8'],labels:['Total','Qualified','EC Visits'],height:165})
+      h('div',{className:'cbox'},h('div',{className:'clbl'},'FUNNEL'),
+        h(BarChart,{data:[{label:'Total',total},{label:'Quoted',total:reachedQuote},{label:'Won',total:won}],keys:['total'],colors:['#00B4D8'],labels:['Total','Quoted','Won'],height:165})
       ),
-      h('div',{className:'cbox'},h('div',{className:'clbl'},'TOTAL VS CONVERTED BY SOURCE'),
-        h(BarChart,{data:srcData,keys:['total','conv'],colors:['rgba(0,180,216,.3)','#00B4D8'],showLegend:true,labels:srcData.map(s=>s.label),height:165})
+      h('div',{className:'cbox'},h('div',{className:'clbl'},'TOTAL VS WON BY SOURCE OF ENQUIRY'),
+        h(BarChart,{data:srcData.map(s=>({label:s.label,total:s.t,won:s.w})),keys:['total','won'],colors:['rgba(0,180,216,.3)','#4ADE80'],showLegend:true,labels:srcData.map(s=>s.label),height:165})
       )
     ),
-    h(DataTable,{cols,rows:data,onEdit:canEdit?ks.openEdit:null,onDelete:canEdit?ks.handleDelete:null}),
-    ks.modal&&h(Modal,{title:'Add Online Lead',editData:ks.editRow,fields:[
-      {n:'date',l:'Date',type:'date',req:true},{n:'leadSource',l:'Lead Source',type:'select',opts:SOURCES,req:true},
-      {n:'leadName',l:'Lead Name',req:true,ph:'Full name'},{n:'contact',l:'Contact',ph:'+91 ...'},
-      {n:'status',l:'Status',type:'select',opts:['Qualified','In Progress','Cold','Converted']},
-      {n:'convertedToVisit',l:'Converted to Visit?',type:'select',opts:['true','false']},
-      {n:'salesperson',l:'Salesperson',type:'select',opts:SPS}
-    ],onSubmit:d=>ks.handleSubmit(d,r=>({...r,convertedToVisit:r.convertedToVisit==='true'})),onClose:ks.closeModal}),
-    ks.confirmId&&h(ConfirmDialog,{onConfirm:ks.confirmDelete,onCancel:ks.cancelDelete})
+    h(DataTable,{cols,rows:leads})
   );
 }
 
 // ═══════════════════════════════════════════════════════════
-// KPI 2 — Architect Invitations
+// KPI 2 — Architect Invitations (Google Sheet: Visitor Plan Sheet, filtered
+// to Architect / Architect Student — see Phase 2 data mapping)
 // ═══════════════════════════════════════════════════════════
-
-function KPI2({data,add,upd,del,canEdit,showToast}){
-  const ks=useKpiState('archs',add,upd,del,showToast);
-  const cats=INV_CATS.map(cat=>{const it=data.filter(i=>i.invitationCategory===cat);return{label:cat.split(' ')[0],planned:it.length,visited:it.filter(i=>i.convertedToVisit).length};});
-  const totalV=data.filter(d=>d.convertedToVisit).length;
-  const cols=[{k:'date',l:'Date'},{k:'architectName',l:'Architect'},{k:'firmName',l:'Firm'},{k:'invitationCategory',l:'Category',r:v=>h(Bdg,{v,cls:'bb'})},{k:'status',l:'Status',r:v=>h(Bdg,{v})},{k:'salesperson',l:'Salesperson'}];
-  return h(KCWrap,{num:'2',title:'Architect Invitations — EC Visit Conversion',badge:`${data.length} Planned · ${totalV} Visited`,canEdit,onAdd:ks.openAdd},
-    h('div',{className:'sg sg4'},cats.map(c=>h('div',{key:c.label,className:'sbox'},
-      h('div',{className:'sval',style:{color:'#00B4D8'}},c.planned?Math.round(c.visited/c.planned*100)+'%':'0%'),
-      h('div',{className:'slbl'},c.label),
-      h('div',{style:{fontSize:8.5,color:'rgba(255,255,255,.3)',marginTop:2}},`${c.visited}/${c.planned} visited`)
-    ))),
+function KPI2({visits}){
+  const archVisits=useMemo(()=>visits.filter(v=>v.customerType==='Architect'||v.customerType==='Architect Student'),[visits]);
+  const visited=archVisits.filter(v=>v.currentStatus==='Visited').length;
+  const byTerr=useMemo(()=>{
+    const m={};
+    archVisits.forEach(v=>{const t=v.territory||'Unspecified';if(!m[t])m[t]={label:t,planned:0,visited:0};m[t].planned++;if(v.currentStatus==='Visited')m[t].visited++;});
+    return Object.values(m).sort((a,b)=>b.planned-a.planned).slice(0,8);
+  },[archVisits]);
+  const cols=[
+    {k:'visitDate',l:'Visit Date'},{k:'salesPerson',l:'Sales Person'},{k:'territory',l:'Territory'},
+    {k:'contactPersonName',l:'Architect'},{k:'plannedUnplanned',l:'Planned?'},
+    {k:'currentStatus',l:'Status',r:v=>h(Bdg,{v,cls:v==='Visited'?'bg':v==='#REF!'?'br':'by'})}
+  ];
+  return h(KCWrap,{num:'2',title:'Architect Invitations — EC Visit Conversion',badge:`${archVisits.length} Planned · ${visited} Visited`},
+    h(SheetSourceNote,{tab:'Visitor Plan Sheet (Architect / Architect Student)'}),
     h('div',{className:'cr cr2'},
-      h('div',{className:'cbox'},h('div',{className:'clbl'},'PLANNED VS ACTUAL VISITS'),
-        h(BarChart,{data:cats,keys:['planned','visited'],colors:['rgba(0,180,216,.28)','#00B4D8'],labels:cats.map(c=>c.label),showLegend:true,height:165})
+      h('div',{className:'cbox'},h('div',{className:'clbl'},'PLANNED VS VISITED BY TERRITORY'),
+        h(BarChart,{data:byTerr,keys:['planned','visited'],colors:['rgba(0,180,216,.28)','#00B4D8'],labels:byTerr.map(c=>c.label),showLegend:true,height:165})
       ),
-      h('div',{className:'cbox'},h('div',{className:'clbl'},'CONVERSION RATE BY CATEGORY'),
-        h('div',{style:{paddingTop:8}},cats.map(c=>{const rate=c.planned?Math.round(c.visited/c.planned*100):0;return h('div',{key:c.label,style:{marginBottom:11}},
-          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:3}},h('span',{style:{fontSize:10,color:'rgba(255,255,255,.6)'}},c.label),h('span',{style:{fontSize:10,fontWeight:700,color:'#00B4D8'}},rate+'%')),
+      h('div',{className:'cbox'},h('div',{className:'clbl'},'CONVERSION RATE BY TERRITORY'),
+        h('div',{style:{paddingTop:8}},byTerr.map(c=>{const rate=c.planned?Math.round(c.visited/c.planned*100):0;return h('div',{key:c.label,style:{marginBottom:11}},
+          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:3}},h('span',{style:{fontSize:10,color:'var(--fg-6)'}},c.label),h('span',{style:{fontSize:10,fontWeight:700,color:'#00B4D8'}},rate+'%')),
           h('div',{className:'pbar'},h('div',{className:'pfill',style:{width:rate+'%',background:'#00B4D8'}}))
         );}))
       )
     ),
-    h(DataTable,{cols,rows:data,onEdit:canEdit?ks.openEdit:null,onDelete:canEdit?ks.handleDelete:null}),
-    ks.modal&&h(Modal,{title:'Add Architect Invitation',editData:ks.editRow,fields:[
-      {n:'date',l:'Date',type:'date',req:true},{n:'architectName',l:'Architect Name',req:true},
-      {n:'firmName',l:'Firm Name',ph:'Architecture firm'},{n:'invitationCategory',l:'Category',type:'select',opts:INV_CATS},
-      {n:'plannedDate',l:'Planned Visit Date',type:'date'},{n:'status',l:'Status',type:'select',opts:['Scheduled','Visited','Pending','Rescheduled','Cancelled']},
-      {n:'salesperson',l:'Salesperson',type:'select',opts:SPS}
-    ],onSubmit:d=>ks.handleSubmit(d,r=>({...r,convertedToVisit:r.status==='Visited'})),onClose:ks.closeModal}),
-    ks.confirmId&&h(ConfirmDialog,{onConfirm:ks.confirmDelete,onCancel:ks.cancelDelete})
+    h(DataTable,{cols,rows:archVisits})
   );
 }
 
 // ═══════════════════════════════════════════════════════════
-// KPI 3 — Customer Footfall
+// KPI 3 — Customer Footfall / Enquiry-Visit Tracking (redefined per Sanju's
+// approval: the sheet tracks enquiry-visits, not hourly walk-in counts —
+// the old KPI 3 concept had no matching data source and has been dropped)
 // ═══════════════════════════════════════════════════════════
-
-function KPI3({data,add,upd,del,canEdit,showToast}){
-  const ks=useKpiState('footfall',add,upd,del,showToast);
-  const typeMap=data.reduce((a,f)=>{a[f.customerType]=(a[f.customerType]||0)+1;return a},{});
-  const TC={New:'#00B4D8',Repeat:'#4ADE80',Referral:'#FFD700','Walk-in':'#F472B6'};
-  const trendMap=data.reduce((a,f)=>{a[f.date]=(a[f.date]||0)+1;return a},{});
-  const trend=Object.entries(trendMap).sort(([a],[b])=>a.localeCompare(b)).slice(-25).map(([d,v])=>({label:d.slice(8),v}));
-  const peakEntry=Object.entries(data.reduce((a,f)=>{if(f.timeIn){const hr=f.timeIn.split(':')[0];a[hr]=(a[hr]||0)+1;}return a},{})).sort(([,a],[,b])=>b-a)[0];
-  const cols=[{k:'date',l:'Date'},{k:'name',l:'Customer'},{k:'customerType',l:'Type',r:v=>h('span',{style:{color:TC[v]||'#fff',fontSize:9.5,fontWeight:600}},v)},{k:'timeIn',l:'Time In'},{k:'purpose',l:'Purpose'},{k:'salesperson',l:'Staff'}];
-  return h(KCWrap,{num:'3',title:'Customer Footfall Tracking',badge:`${data.length} Total · Peak: ${peakEntry?peakEntry[0]+':00':'—'}`,canEdit,onAdd:ks.openAdd},
-    h('div',{className:'sg sg4'},TYPES_FF.map(t=>h('div',{key:t,className:'sbox'},
-      h('div',{className:'sval',style:{color:TC[t]}},typeMap[t]||0),
+function KPI3({leads}){
+  const typeMap=leads.reduce((a,l)=>{const t=l.customerType||'Unspecified';a[t]=(a[t]||0)+1;return a},{});
+  const TC={'End Customer':'#00B4D8',Architect:'#4ADE80',Dealer:'#FFD700',Builder:'#F472B6','Interior Designer':'#A78BFA','Architect Student':'#FB923C'};
+  const trendMap=leads.reduce((a,l)=>{if(l.dateKey)a[l.dateKey]=(a[l.dateKey]||0)+1;return a},{});
+  const trend=Object.entries(trendMap).sort(([a],[b])=>a.localeCompare(b)).slice(-25).map(([d,v])=>({label:d.slice(5),v}));
+  const topTypes=Object.entries(typeMap).sort(([,a],[,b])=>b-a).slice(0,4);
+  const cols=[
+    {k:'createDateTime',l:'Date'},{k:'name',l:'Name'},
+    {k:'customerType',l:'Type',r:v=>h('span',{style:{color:TC[v]||'var(--text)',fontSize:9.5,fontWeight:600}},v)},
+    {k:'territory',l:'Territory'},{k:'enquiryMedium',l:'Medium'},{k:'purpose',l:'Purpose'}
+  ];
+  return h(KCWrap,{num:'3',title:'Customer Footfall / Enquiry-Visit Tracking',badge:`${leads.length} Total Visits`},
+    h(SheetSourceNote,{tab:'Exp. Centre Footfall Entries'}),
+    h('div',{className:'sg sg4'},topTypes.map(([t,v])=>h('div',{key:t,className:'sbox'},
+      h('div',{className:'sval',style:{color:TC[t]||'var(--text)'}},v),
       h('div',{className:'slbl'},t),
-      h('div',{style:{fontSize:8,color:'rgba(255,255,255,.28)',marginTop:2}},data.length?Math.round((typeMap[t]||0)/data.length*100)+'%':'0%')
+      h('div',{style:{fontSize:8,color:'var(--fg-28)',marginTop:2}},leads.length?Math.round(v/leads.length*100)+'%':'0%')
     ))),
     h('div',{className:'cr cr2'},
-      h('div',{className:'cbox'},h('div',{className:'clbl'},'DAILY FOOTFALL TREND'),h(AreaChart,{data:trend,color:'#00B4D8',height:165})),
+      h('div',{className:'cbox'},h('div',{className:'clbl'},'DAILY VISIT TREND'),h(AreaChart,{data:trend,color:'#00B4D8',height:165})),
       h('div',{className:'cbox'},h('div',{className:'clbl'},'VISITOR TYPE SPLIT'),
         h(PieChart,{data:Object.entries(typeMap).map(([n,v])=>({name:n,v,fill:TC[n]||'#00B4D8'})),inner:.45,height:165})
       )
     ),
-    h(DataTable,{cols,rows:data,onEdit:canEdit?ks.openEdit:null,onDelete:canEdit?ks.handleDelete:null}),
-    ks.modal&&h(Modal,{title:'Add Footfall Entry',editData:ks.editRow,fields:[
-      {n:'date',l:'Date',type:'date',req:true},{n:'name',l:'Customer Name',ph:'Optional'},
-      {n:'contact',l:'Contact',ph:'+91 ...'},{n:'customerType',l:'Visitor Type',type:'select',opts:TYPES_FF},
-      {n:'timeIn',l:'Time In',type:'time'},{n:'timeOut',l:'Time Out',type:'time'},
-      {n:'purpose',l:'Purpose',type:'select',opts:PURPOSES},{n:'salesperson',l:'Staff',type:'select',opts:SPS}
-    ],onSubmit:d=>ks.handleSubmit(d,r=>({...r,type:'customer'})),onClose:ks.closeModal}),
-    ks.confirmId&&h(ConfirmDialog,{onConfirm:ks.confirmDelete,onCancel:ks.cancelDelete})
+    h(DataTable,{cols,rows:leads})
   );
 }
 
@@ -1014,11 +1191,17 @@ function KPI4({data,add,upd,del,canEdit,showToast}){
   const trend=Object.entries(trendMap).sort(([a],[b])=>a.localeCompare(b)).slice(-20).map(([d,v])=>({label:d.slice(8),v:parseFloat((v.t/v.c).toFixed(1))}));
   const sc=v=>v>=8?'#4ADE80':v>=6?'#FFD700':'#F87171';
   const cols=[{k:'date',l:'Date'},{k:'parameter',l:'Parameter'},{k:'score',l:'Score',r:v=>h('span',{style:{fontWeight:700,color:sc(v)}},v+'/10')},{k:'remarks',l:'Remarks'},{k:'checkedBy',l:'Checked By'}];
-  return h(KCWrap,{num:'4',title:'Showroom Upkeep & Maintenance Score',badge:`Overall: ${avg}/10`,canEdit,onAdd:ks.openAdd},
+  const fields4=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'parameter',l:'Parameter',type:'select',opts:PARAMS_SW,req:true},
+    {n:'score',l:'Score (1–10)',type:'number',min:1,max:10,req:true},{n:'remarks',l:'Remarks',ph:'Brief notes'},
+    {n:'checkedBy',l:'Checked By',ph:'Manager name'}
+  ];
+  const xform4=r=>({...r,score:parseInt(r.score||0)});
+  return h(KCWrap,{num:'4',title:'Showroom Upkeep & Maintenance Score',badge:`Overall: ${avg}/10`,canEdit,onAdd:ks.openAdd,importFields:fields4,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('showroom',xform4(r))))},
     h('div',{className:'sg sg3',style:{marginBottom:11}},radarData.map(p=>h('div',{key:p.p,className:'sbox',style:{display:'flex',alignItems:'center',gap:8,textAlign:'left'}},
       h('div',{style:{width:34,height:34,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:13,background:`${sc(p.s)}18`,color:sc(p.s),flexShrink:0}},p.s),
       h('div',{style:{flex:1}},
-        h('div',{style:{fontSize:9.5,color:'rgba(255,255,255,.68)',marginBottom:3}},PARAMS_SW.find(pp=>pp.startsWith(p.p))||p.p),
+        h('div',{style:{fontSize:9.5,color:'var(--fg-68)',marginBottom:3}},PARAMS_SW.find(pp=>pp.startsWith(p.p))||p.p),
         h('div',{className:'pbar'},h('div',{className:'pfill',style:{width:(p.s*10)+'%',background:sc(p.s)}}))
       )
     ))),
@@ -1048,11 +1231,16 @@ function KPI5({data,add,upd,del,canEdit,showToast}){
   const compliance=data.length?Math.round(onTime/data.length*100):0;
   const byType=['Daily Report','Weekly MIS','Monthly Report'].map(t=>{const it=data.filter(r=>r.reportType===t);const ot=it.filter(r=>r.status==='On Time').length;return{label:t.split(' ')[0],total:it.length,onTime:ot,rate:it.length?Math.round(ot/it.length*100):0};});
   const cols=[{k:'reportType',l:'Report Type'},{k:'dueDate',l:'Due Date'},{k:'submissionDate',l:'Submitted'},{k:'status',l:'Status',r:v=>h(Bdg,{v})},{k:'submittedBy',l:'Submitted By'}];
-  return h(KCWrap,{num:'5',title:'Data Management & MIS Circulation Hygiene',badge:`${compliance}% On-Time Compliance`,canEdit,onAdd:ks.openAdd},
+  const fields5=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'reportType',l:'Report Type',type:'select',opts:['Daily Report','Weekly MIS','Monthly Report'],req:true},
+    {n:'dueDate',l:'Due Date',type:'date'},{n:'submissionDate',l:'Submission Date',type:'date'},
+    {n:'status',l:'Status',type:'select',opts:['On Time','Late','Missing']},{n:'submittedBy',l:'Submitted By',ph:'Name'}
+  ];
+  return h(KCWrap,{num:'5',title:'Data Management & MIS Circulation Hygiene',badge:`${compliance}% On-Time Compliance`,canEdit,onAdd:ks.openAdd,importFields:fields5,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('datamgmt',r)))},
     h('div',{className:'sg sg3',style:{marginBottom:11}},byType.map(t=>h('div',{key:t.label,className:'sbox'},
       h(Gauge,{pct:t.rate,size:80}),
       h('div',{className:'slbl',style:{marginTop:5}},t.label),
-      h('div',{style:{fontSize:8,color:'rgba(255,255,255,.32)',marginTop:1}},`${t.onTime}/${t.total} on time`)
+      h('div',{style:{fontSize:8,color:'var(--fg-32)',marginTop:1}},`${t.onTime}/${t.total} on time`)
     ))),
     h('div',{className:'cbox',style:{marginBottom:11}},h('div',{className:'clbl'},'SUBMISSION STATUS BY REPORT TYPE'),
       h(BarChart,{data:byType,keys:['total','onTime'],colors:['rgba(0,180,216,.2)','#4ADE80'],labels:byType.map(t=>t.label),showLegend:true,height:145})
@@ -1076,7 +1264,13 @@ function KPI6({data,add,upd,del,canEdit,showToast}){
   const spData=SPS.map(sp=>{const it=data.filter(s=>s.salesperson===sp);const avg=it.length?Math.round(it.reduce((a,s)=>a+s.assessmentScore,0)/it.length):0;return{label:sp.split(' ')[0],avg};});
   const sc=v=>v>=80?'#4ADE80':v>=60?'#FFD700':'#F87171';
   const cols=[{k:'date',l:'Date'},{k:'salesperson',l:'Salesperson'},{k:'trainingTopic',l:'Topic'},{k:'assessmentScore',l:'Score',r:v=>h('span',{style:{fontWeight:700,color:sc(v)}},v+'%')},{k:'certification',l:'Certification',r:v=>h(Bdg,{v:v||'Pending'})},{k:'nextTrainingDue',l:'Next Due'}];
-  return h(KCWrap,{num:'6',title:'Presentation Skills & Product Knowledge',badge:`${data.length} Sessions`,canEdit,onAdd:ks.openAdd},
+  const fields6=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'salesperson',l:'Salesperson',type:'select',opts:SPS,req:true},
+    {n:'trainingTopic',l:'Training Topic',ph:'e.g. Solar Control Glass'},{n:'assessmentScore',l:'Score (%)',type:'number',min:0,max:100},
+    {n:'certification',l:'Certification',type:'select',opts:['Completed','In Progress','Not Started']},{n:'nextTrainingDue',l:'Next Training Due',type:'date'}
+  ];
+  const xform6=r=>({...r,assessmentScore:parseInt(r.assessmentScore||0)});
+  return h(KCWrap,{num:'6',title:'Presentation Skills & Product Knowledge',badge:`${data.length} Sessions`,canEdit,onAdd:ks.openAdd,importFields:fields6,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('skills',xform6(r))))},
     h('div',{className:'cbox',style:{marginBottom:11}},h('div',{className:'clbl'},'ASSESSMENT SCORE BY SALESPERSON (Target: 80%)'),
       h(BarChart,{data:spData,keys:['avg'],barColors:spData.map(s=>sc(s.avg)),refLine:80,labels:spData.map(s=>s.label),height:165})
     ),
@@ -1108,18 +1302,25 @@ function KPI7({data,add,upd,del,canEdit,showToast}){
   const paramLabels=['Knowledge','Present.','Hospitality','Overall'];
   const radarData=paramKeys.map((k,i)=>{const it=data.filter(f=>f.parameters&&f.parameters[k]);const a=it.length?it.reduce((x,f)=>x+f.parameters[k],0)/it.length:0;return{p:paramLabels[i],s:parseFloat(a.toFixed(1)),fm:5};});
   const npsC=nps>=70?'#4ADE80':nps>=50?'#FFD700':'#F87171';
-  const cols=[{k:'date',l:'Date'},{k:'name',l:'Architect'},{k:'firmName',l:'Firm'},{k:'rating',l:'Rating',r:v=>h(Stars,{v})},{k:'feedbackText',l:'Feedback',r:v=>h('span',{style:{fontSize:9,color:'rgba(255,255,255,.5)',maxWidth:160,display:'inline-block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},v)},{k:'category',l:'Sentiment',r:v=>h(Bdg,{v})},{k:'salesperson',l:'Salesperson'}];
-  return h(KCWrap,{num:'7',title:'Architect Footfall Feedback & NPS',badge:`NPS: ${nps} · ★ ${avgR}/5 Avg`,canEdit,onAdd:ks.openAdd},
+  const cols=[{k:'date',l:'Date'},{k:'name',l:'Architect'},{k:'firmName',l:'Firm'},{k:'rating',l:'Rating',r:v=>h(Stars,{v})},{k:'feedbackText',l:'Feedback',r:v=>h('span',{style:{fontSize:9,color:'var(--fg-5)',maxWidth:160,display:'inline-block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},v)},{k:'category',l:'Sentiment',r:v=>h(Bdg,{v})},{k:'salesperson',l:'Salesperson'}];
+  const fields7=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'name',l:'Architect Name',req:true},
+    {n:'firmName',l:'Firm Name',ph:'Architecture firm'},{n:'rating',l:'Rating (1–5)',type:'number',min:1,max:5},
+    {n:'feedbackText',l:'Feedback Text',ph:'Enter feedback...',full:true},
+    {n:'category',l:'Sentiment',type:'select',opts:['Positive','Neutral','Negative']},{n:'salesperson',l:'Salesperson',type:'select',opts:SPS}
+  ];
+  const xform7=r=>{const rt=parseInt(r.rating||3);return{...r,rating:rt,type:'architect',parameters:{productKnowledge:rt,presentation:rt,hospitality:rt,overallExperience:rt}};};
+  return h(KCWrap,{num:'7',title:'Architect Footfall Feedback & NPS',badge:`NPS: ${nps} · ★ ${avgR}/5 Avg`,canEdit,onAdd:ks.openAdd,importFields:fields7,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('archFb',xform7(r))))},
     h('div',{className:'cr cr2',style:{marginBottom:11}},
       h('div',{className:'cbox',style:{display:'flex',alignItems:'center',gap:16}},
         h('div',{style:{textAlign:'center',flexShrink:0}},
           h(Gauge,{pct:nps,color:npsC,size:110}),
-          h('div',{style:{fontSize:9,color:'rgba(255,255,255,.38)',marginTop:4}},'Avg: '+avgR+'/5')
+          h('div',{style:{fontSize:9,color:'var(--fg-38)',marginTop:4}},'Avg: '+avgR+'/5')
         ),
         h('div',{style:{flex:1}},
           h('div',{className:'clbl',style:{marginBottom:8}},'SENTIMENT SPLIT'),
           Object.entries(sentMap).map(([cat,cnt])=>h('div',{key:cat,style:{marginBottom:8}},
-            h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:3}},h('span',{style:{fontSize:9.5,color:'rgba(255,255,255,.58)'}},cat),h('span',{style:{fontSize:9.5,fontWeight:700,color:sentColors[cat]}},cnt)),
+            h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:3}},h('span',{style:{fontSize:9.5,color:'var(--fg-58)'}},cat),h('span',{style:{fontSize:9.5,fontWeight:700,color:sentColors[cat]}},cnt)),
             h('div',{className:'pbar'},h('div',{className:'pfill',style:{width:data.length?(cnt/data.length*100)+'%':'0%',background:sentColors[cat]}}))
           ))
         )
@@ -1150,13 +1351,20 @@ function KPI8({data,add,upd,del,canEdit,showToast}){
   const catData=Object.values(catMap).map((c,i)=>({label:c.cat.split(' ')[0],budget:c.bud,actual:c.act,fill:ECOLS[i%5]}));
   const totalB=catData.reduce((a,c)=>a+c.budget,0),totalA=catData.reduce((a,c)=>a+c.actual,0);
   const cols=[{k:'date',l:'Date'},{k:'category',l:'Category'},{k:'description',l:'Description'},{k:'budgetAmount',l:'Budget',r:v=>fmtM(v)},{k:'actualAmount',l:'Actual',r:v=>fmtM(v)},{k:'variance',l:'Variance',r:v=>h('span',{style:{color:v>=0?'#4ADE80':'#F87171',fontWeight:600}},(v>=0?'+':'')+fmtM(v))},{k:'approvedBy',l:'Approved By'}];
-  return h(KCWrap,{num:'8',title:'Showroom Expense Management Score',badge:`${fmtM(totalA)} Spent / ${fmtM(totalB)} Budget`,canEdit,onAdd:ks.openAdd},
+  const fields8=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'category',l:'Category',type:'select',opts:EXP_CATS,req:true},
+    {n:'description',l:'Description',ph:'Brief description',full:true},
+    {n:'budgetAmount',l:'Budget Amount (₹)',type:'number',req:true},{n:'actualAmount',l:'Actual Amount (₹)',type:'number',req:true},
+    {n:'approvedBy',l:'Approved By',ph:'Name'}
+  ];
+  const xform8=r=>{const b=parseFloat(r.budgetAmount||0),ac=parseFloat(r.actualAmount||0);return{...r,budgetAmount:b,actualAmount:ac,variance:b-ac};};
+  return h(KCWrap,{num:'8',title:'Showroom Expense Management Score',badge:`${fmtM(totalA)} Spent / ${fmtM(totalB)} Budget`,canEdit,onAdd:ks.openAdd,importFields:fields8,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('expenses',xform8(r))))},
     h('div',{className:'cr cr2'},
       h('div',{className:'cbox'},h('div',{className:'clbl'},'BUDGET UTILIZATION (DONUT)'),
         h(PieChart,{data:catData.map(c=>({name:c.label,v:c.actual,fill:c.fill})),inner:.5,height:170})
       ),
       h('div',{className:'cbox'},h('div',{className:'clbl'},'BUDGET VS ACTUAL BY CATEGORY'),
-        h(BarChart,{data:catData,keys:['budget','actual'],colors:['rgba(255,255,255,.13)','#00B4D8'],labels:catData.map(c=>c.label),showLegend:true,height:170})
+        h(BarChart,{data:catData,keys:['budget','actual'],colors:['var(--fg-13)','#00B4D8'],labels:catData.map(c=>c.label),showLegend:true,height:170})
       )
     ),
     h(DataTable,{cols,rows:data,onEdit:canEdit?ks.openEdit:null,onDelete:canEdit?ks.handleDelete:null}),
@@ -1182,16 +1390,22 @@ function KPI9({data,add,upd,del,canEdit,showToast}){
   const pData=Object.values(pMap).map(p=>({label:p.p.split(' ').slice(0,2).join(' '),pct:Math.round(p.sc/p.mx*100)}));
   const sc=v=>v>=80?'#4ADE80':v>=60?'#FFD700':'#F87171';
   const cols=[{k:'date',l:'Audit Date'},{k:'auditorName',l:'Auditor'},{k:'parameter',l:'Parameter'},{k:'score',l:'Score',r:(v,r)=>h('span',{style:{fontWeight:700,color:sc(Math.round(v/r.maxScore*100))}},v+'/'+r.maxScore)},{k:'findings',l:'Findings'},{k:'actionTaken',l:'Action Taken'}];
-  return h(KCWrap,{num:'9',title:'Audit Score of Experience Center',badge:`Overall: ${overall}%`,canEdit,onAdd:ks.openAdd},
+  const fields9=[
+    {n:'date',l:'Audit Date',type:'date',req:true},{n:'auditorName',l:'Auditor Name',req:true},
+    {n:'parameter',l:'Parameter',type:'select',opts:PARAMS_AU},{n:'score',l:'Score (0–20)',type:'number',min:0,max:20},
+    {n:'findings',l:'Findings',ph:'Key observations',full:true},{n:'actionTaken',l:'Action Taken',ph:'Steps initiated',full:true}
+  ];
+  const xform9=r=>({...r,score:parseInt(r.score||0),maxScore:20});
+  return h(KCWrap,{num:'9',title:'Audit Score of Experience Center',badge:`Overall: ${overall}%`,canEdit,onAdd:ks.openAdd,importFields:fields9,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('audits',xform9(r))))},
     h('div',{className:'cr cr2'},
       h('div',{className:'cbox',style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8}},
         h('div',{className:'clbl',style:{alignSelf:'flex-start'}},'OVERALL AUDIT SCORE'),
         h(Gauge,{pct:overall,size:130}),
-        h('div',{style:{fontSize:9,color:'rgba(255,255,255,.42)',marginTop:4}},`Score: ${totalSc} / ${totalMx} pts`)
+        h('div',{style:{fontSize:9,color:'var(--fg-42)',marginTop:4}},`Score: ${totalSc} / ${totalMx} pts`)
       ),
       h('div',{className:'cbox'},h('div',{className:'clbl'},'SCORE BY PARAMETER'),
         h('div',{style:{paddingTop:4}},pData.map(p=>h('div',{key:p.label,style:{marginBottom:10}},
-          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:3}},h('span',{style:{fontSize:9.5,color:'rgba(255,255,255,.62)'}},p.label),h('span',{style:{fontSize:9.5,fontWeight:700,color:sc(p.pct)}},p.pct+'%')),
+          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:3}},h('span',{style:{fontSize:9.5,color:'var(--fg-62)'}},p.label),h('span',{style:{fontSize:9.5,fontWeight:700,color:sc(p.pct)}},p.pct+'%')),
           h('div',{className:'pbar'},h('div',{className:'pfill',style:{width:p.pct+'%',background:sc(p.pct)}}))
         )))
       )
@@ -1235,8 +1449,8 @@ function KPI10({data,upd,showToast}){
       h('div',{className:'cbox'},h('div',{className:'clbl'},'SELECT SALESPERSON'),
         h('div',{style:{display:'flex',flexDirection:'column',gap:5}},data.map((p,i)=>{
           const avg=Math.round(p.lines.reduce((a,l)=>a+l.achievementPct,0)/p.lines.length);
-          return h('div',{key:i,onClick:()=>setSel(i),style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 11px',borderRadius:9,cursor:'pointer',background:sel===i?'rgba(0,180,216,.13)':'rgba(255,255,255,.04)',border:`1px solid ${sel===i?'rgba(0,180,216,.32)':'rgba(255,255,255,.05)'}`}},
-            h('div',null,h('div',{style:{fontSize:11,fontWeight:500,color:'#fff'}},p.salespersonName),h('div',{style:{fontSize:8.5,color:'rgba(255,255,255,.32)',marginTop:1}},p.salespersonId+' · '+p.lines.length+' lines')),
+          return h('div',{key:i,onClick:()=>setSel(i),style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 11px',borderRadius:9,cursor:'pointer',background:sel===i?'rgba(0,180,216,.13)':'var(--fg-04)',border:`1px solid ${sel===i?'rgba(0,180,216,.32)':'var(--fg-05)'}`}},
+            h('div',null,h('div',{style:{fontSize:11,fontWeight:500,color:'var(--text)'}},p.salespersonName),h('div',{style:{fontSize:8.5,color:'var(--fg-32)',marginTop:1}},p.salespersonId+' · '+p.lines.length+' lines')),
             h('div',{style:{textAlign:'right'}},h('div',{style:{fontSize:13,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:ac(avg)}},avg+'%'),h('div',{style:{fontSize:8,color:ac(avg),marginTop:1}},avg>=90?'On Track':avg>=70?'At Risk':'Below Target'))
           );
         }))
@@ -1251,18 +1465,18 @@ function KPI10({data,upd,showToast}){
             h('td',null,h('span',{style:{opacity:.42,fontSize:8.5}},l.lineNo)),
             h('td',null,l.targetArea),
             h('td',null,l.targetMetric),
-            h('td',null,h('span',{style:{fontWeight:600,color:'rgba(255,255,255,.75)'}},l.targetValue)),
-            h('td',null,isEditing?h('input',{className:'ie-input',value:lineVals.actual,onChange:e=>setLineVals(v=>({...v,actual:e.target.value})),autoFocus:true}):h('span',{style:{fontWeight:600,color:'rgba(255,255,255,.75)'}},l.actualValue)),
+            h('td',null,h('span',{style:{fontWeight:600,color:'var(--fg-75)'}},l.targetValue)),
+            h('td',null,isEditing?h('input',{className:'ie-input',value:lineVals.actual,onChange:e=>setLineVals(v=>({...v,actual:e.target.value})),autoFocus:true}):h('span',{style:{fontWeight:600,color:'var(--fg-75)'}},l.actualValue)),
             h('td',null,h('div',{style:{display:'flex',alignItems:'center',gap:5}},
-              h('div',{style:{width:48,height:4,borderRadius:99,background:'rgba(255,255,255,.07)'}},h('div',{style:{height:'100%',borderRadius:99,width:Math.min(l.achievementPct,100)+'%',background:ac(l.achievementPct)}})),
+              h('div',{style:{width:48,height:4,borderRadius:99,background:'var(--fg-07)'}},h('div',{style:{height:'100%',borderRadius:99,width:Math.min(l.achievementPct,100)+'%',background:ac(l.achievementPct)}})),
               h('span',{style:{fontSize:9,fontWeight:700,color:ac(l.achievementPct)}},l.achievementPct+'%')
             )),
             h('td',null,h(Bdg,{v:l.status})),
-            h('td',null,isEditing?h('input',{className:'ie-input',style:{width:100},value:lineVals.remarks,onChange:e=>setLineVals(v=>({...v,remarks:e.target.value}))}):h('span',{style:{fontSize:8.5,color:'rgba(255,255,255,.42)'}},l.remarks)),
+            h('td',null,isEditing?h('input',{className:'ie-input',style:{width:100},value:lineVals.remarks,onChange:e=>setLineVals(v=>({...v,remarks:e.target.value}))}):h('span',{style:{fontSize:8.5,color:'var(--fg-42)'}},l.remarks)),
             h('td',null,isEditing
               ?h('div',{style:{display:'flex',gap:4}},
                   h('button',{className:'ie-save',onClick:()=>saveLine(l)},'💾'),
-                  h('button',{className:'ie-save',style:{background:'rgba(255,255,255,.1)'},onClick:cancelEdit},'✕')
+                  h('button',{className:'ie-save',style:{background:'var(--fg-1)'},onClick:cancelEdit},'✕')
                 )
               :h('button',{className:'act-btn act-edit',title:'Edit this line',onClick:()=>startEdit(l)},'✏️')
             )
@@ -1284,19 +1498,25 @@ function KPI11({data,add,upd,del,canEdit,showToast}){
   const paramKeys=['productDisplay','staffBehavior','responseTime','solutionProvided','overallExperience'];
   const paramLabels=['Display','Staff','Response','Solution','Overall'];
   const paramData=paramKeys.map((k,i)=>{const it=data.filter(f=>f.parameters&&f.parameters[k]);const a=it.length?it.reduce((x,f)=>x+f.parameters[k],0)/it.length:0;return{label:paramLabels[i],avg:parseFloat(a.toFixed(1))};});
-  const cols=[{k:'date',l:'Date'},{k:'name',l:'Customer'},{k:'rating',l:'Rating',r:v=>h(Stars,{v})},{k:'feedbackText',l:'Feedback',r:v=>h('span',{style:{fontSize:9,color:'rgba(255,255,255,.5)',maxWidth:170,display:'inline-block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},v)},{k:'staffAttended',l:'Staff'}];
-  return h(KCWrap,{num:'11',title:'Customer Footfall Feedback & CSAT',badge:`★ ${avgR}/5 CSAT · ${data.length} Responses`,canEdit,onAdd:ks.openAdd},
+  const cols=[{k:'date',l:'Date'},{k:'name',l:'Customer'},{k:'rating',l:'Rating',r:v=>h(Stars,{v})},{k:'feedbackText',l:'Feedback',r:v=>h('span',{style:{fontSize:9,color:'var(--fg-5)',maxWidth:170,display:'inline-block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},v)},{k:'staffAttended',l:'Staff'}];
+  const fields11=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'name',l:'Customer Name',ph:'Optional'},
+    {n:'contact',l:'Contact',ph:'+91 ...'},{n:'rating',l:'Rating (1–5)',type:'number',min:1,max:5,req:true},
+    {n:'feedbackText',l:'Feedback Text',ph:'Write feedback...',full:true},{n:'staffAttended',l:'Staff Attended',type:'select',opts:SPS}
+  ];
+  const xform11=r=>{const rt=parseInt(r.rating||3);return{...r,rating:rt,type:'customer',parameters:{productDisplay:rt,staffBehavior:rt,responseTime:rt,solutionProvided:rt,overallExperience:rt}};};
+  return h(KCWrap,{num:'11',title:'Customer Footfall Feedback & CSAT',badge:`★ ${avgR}/5 CSAT · ${data.length} Responses`,canEdit,onAdd:ks.openAdd,importFields:fields11,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('custFb',xform11(r))))},
     h('div',{className:'cr cr2'},
       h('div',{className:'cbox'},
         h('div',{className:'clbl'},'STAR RATING DISTRIBUTION'),
         h('div',{style:{marginBottom:11}},rDist.map(r=>h('div',{key:r.r,style:{display:'flex',alignItems:'center',gap:8,marginBottom:7}},
           h('span',{style:{fontSize:9.5,color:'#FFD700',width:54,flexShrink:0,letterSpacing:'-1px'}},'★'.repeat(r.r)+'☆'.repeat(5-r.r)),
           h('div',{className:'pbar',style:{flex:1}},h('div',{className:'pfill',style:{width:data.length?(r.cnt/data.length*100)+'%':'0%',background:'#FFD700'}})),
-          h('span',{style:{fontSize:9,color:'rgba(255,255,255,.36)',width:18,textAlign:'right'}},r.cnt)
+          h('span',{style:{fontSize:9,color:'var(--fg-36)',width:18,textAlign:'right'}},r.cnt)
         ))),
         h('div',{style:{textAlign:'center',padding:'11px',borderRadius:9,background:'rgba(255,215,0,.07)',border:'1px solid rgba(255,215,0,.17)'}},
           h('div',{style:{fontSize:30,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:'#FFD700'}},'★ '+avgR),
-          h('div',{style:{fontSize:8.5,color:'rgba(255,255,255,.38)',marginTop:2}},'CSAT · '+data.length+' reviews')
+          h('div',{style:{fontSize:8.5,color:'var(--fg-38)',marginTop:2}},'CSAT · '+data.length+' reviews')
         )
       ),
       h('div',{className:'cbox'},h('div',{className:'clbl'},'PARAMETER SCORES (avg 1–5)'),
@@ -1352,13 +1572,13 @@ function Analytics({allData}){
       h('div',{className:'twrap'},
         h('table',{className:'dt'},
           h('thead',null,h('tr',null,...['Metric','Oct 2025','Nov 2025','Dec 2025','QoQ Change'].map(hd=>h('th',{key:hd},hd)))),
-          h('tbody',null,...[{m:'Footfall',o:285,n:312,d:341},{m:'Online Leads',o:75,n:82,d:90},{m:'NPS Score',o:72,n:78,d:81},{m:'Audit Score',o:'82%',n:'85%',d:'88%'}].map(row=>{const chg=Math.round((parseFloat(row.d)-parseFloat(row.o))/parseFloat(row.o)*100);return h('tr',{key:row.m},h('td',null,h('span',{style:{fontWeight:600,color:'#fff'}},row.m)),h('td',null,row.o),h('td',null,row.n),h('td',null,h('span',{style:{fontWeight:600,color:'#fff'}},row.d)),h('td',null,h('span',{style:{color:chg>=0?'#4ADE80':'#F87171',fontWeight:600,fontSize:9}},(chg>=0?'↑ ':'↓ ')+Math.abs(chg)+'%')));})
+          h('tbody',null,...[{m:'Footfall',o:285,n:312,d:341},{m:'Online Leads',o:75,n:82,d:90},{m:'NPS Score',o:72,n:78,d:81},{m:'Audit Score',o:'82%',n:'85%',d:'88%'}].map(row=>{const chg=Math.round((parseFloat(row.d)-parseFloat(row.o))/parseFloat(row.o)*100);return h('tr',{key:row.m},h('td',null,h('span',{style:{fontWeight:600,color:'var(--text)'}},row.m)),h('td',null,row.o),h('td',null,row.n),h('td',null,h('span',{style:{fontWeight:600,color:'var(--text)'}},row.d)),h('td',null,h('span',{style:{color:chg>=0?'#4ADE80':'#F87171',fontWeight:600,fontSize:9}},(chg>=0?'↑ ':'↓ ')+Math.abs(chg)+'%')));})
           )
         )
       )
     ),
     tab==='predictive'&&h('div',null,
-      h('div',{style:{padding:'9px 12px',borderRadius:10,background:'rgba(255,215,0,.07)',border:'1px solid rgba(255,215,0,.18)',marginBottom:12,fontSize:9.5,color:'rgba(255,255,255,.6)',lineHeight:1.55}},'🔮  Jan 2026 forecasts based on Q4 2025 linear regression. Confidence interval ±8%. Gold bar = prediction.'),
+      h('div',{style:{padding:'9px 12px',borderRadius:10,background:'rgba(255,215,0,.07)',border:'1px solid rgba(255,215,0,.18)',marginBottom:12,fontSize:9.5,color:'var(--fg-6)',lineHeight:1.55}},'🔮  Jan 2026 forecasts based on Q4 2025 linear regression. Confidence interval ±8%. Gold bar = prediction.'),
       h('div',{className:'cr cr2'},
         h('div',{className:'cbox'},h('div',{className:'clbl'},'FOOTFALL FORECAST (incl. Jan 2026)'),
           h(BarChart,{data:pred,keys:['ff'],colors:pred.map(d=>d.pred?'#FFD700':'#00B4D8'),height:160})
@@ -1366,8 +1586,8 @@ function Analytics({allData}){
         h('div',{className:'cbox'},h('div',{className:'clbl'},'JAN 2026 PREDICTIONS'),
           h('div',{style:{display:'flex',flexDirection:'column',gap:8,paddingTop:6}},
             [{l:'Forecast Footfall',v:'368',d:'+8%',c:'#00B4D8'},{l:'Projected Leads',v:'96',d:'+7%',c:'#4ADE80'},{l:'NPS Score',v:'84',d:'+4%',c:'#FFD700'},{l:'Audit Score',v:'89%',d:'+1%',c:'#A78BFA'}].map(p=>
-              h('div',{key:p.l,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 11px',borderRadius:9,background:'rgba(255,255,255,.04)',border:'1px solid rgba(255,255,255,.05)'}},
-                h('span',{style:{fontSize:9.5,color:'rgba(255,255,255,.55)'}},p.l),
+              h('div',{key:p.l,style:{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 11px',borderRadius:9,background:'var(--fg-04)',border:'1px solid var(--fg-05)'}},
+                h('span',{style:{fontSize:9.5,color:'var(--fg-55)'}},p.l),
                 h('div',{style:{display:'flex',alignItems:'center',gap:7}},
                   h('span',{style:{fontSize:14,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:p.c}},p.v),
                   h('span',{style:{fontSize:8.5,padding:'1px 6px',borderRadius:99,background:p.c+'1e',color:p.c}},'↑ '+p.d)
@@ -1380,10 +1600,10 @@ function Analytics({allData}){
     ),
     tab==='rankings'&&h('div',null,
       h('div',{className:'clbl',style:{marginBottom:8}},'SALESPERSON ACHIEVEMENT RANKINGS'),
-      h('div',{style:{marginBottom:13}},spRanks.map((sp,i)=>h('div',{key:i,className:'sp-row',style:{border:`1px solid ${i===0?'rgba(255,215,0,.22)':'rgba(255,255,255,.05)'}`}},
-        h('div',{className:'sp-rnk',style:{background:i===0?'#FFD700':i===1?'#C0C0C0':i===2?'#CD7F32':'rgba(255,255,255,.1)',color:i<3?'#000':'rgba(255,255,255,.45)'}},i+1),
+      h('div',{style:{marginBottom:13}},spRanks.map((sp,i)=>h('div',{key:i,className:'sp-row',style:{border:`1px solid ${i===0?'rgba(255,215,0,.22)':'var(--fg-05)'}`}},
+        h('div',{className:'sp-rnk',style:{background:i===0?'#FFD700':i===1?'#C0C0C0':i===2?'#CD7F32':'var(--fg-1)',color:i<3?'#000':'var(--fg-45)'}},i+1),
         h('div',{style:{flex:1}},
-          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:5}},h('span',{style:{fontSize:11,fontWeight:500,color:'#fff'}},sp.n),h('span',{style:{fontSize:13,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:ac(sp.avg)}},sp.avg+'%')),
+          h('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:5}},h('span',{style:{fontSize:11,fontWeight:500,color:'var(--text)'}},sp.n),h('span',{style:{fontSize:13,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:ac(sp.avg)}},sp.avg+'%')),
           h('div',{className:'pbar'},h('div',{className:'pfill',style:{width:sp.avg+'%',background:ac(sp.avg)}}))
         ),
         i===0&&h('span',{style:{fontSize:16,flexShrink:0}},'🏆')
@@ -1431,7 +1651,7 @@ function OverviewCards({stats}){
 // ═══════════════════════════════════════════════════════════
 // LOGIN — Firebase Auth
 // ═══════════════════════════════════════════════════════════
-function Login({onLogin, onViewOnly}) {
+function Login({onLogin}) {
   const[tab,setTab]   = useState('email');
   const[email,setEmail]= useState('');
   const[pw,setPw]     = useState('');
@@ -1460,6 +1680,17 @@ function Login({onLogin, onViewOnly}) {
 
   const handleOtp=(v,i)=>{const n=[...otp];n[i]=v.slice(-1);setOtp(n);if(v&&i<5)document.getElementById('ob'+(i+1))?.focus();};
 
+  const doGoogleLogin = async () => {
+    setErr(''); setLoading(true);
+    try {
+      const cred = await window._fb.signInWithGoogle();
+      onLogin(cred.user);
+    } catch(e) {
+      if(e.code !== 'auth/popup-closed-by-user') setErr(`Google sign-in failed: ${e.message}`);
+    }
+    setLoading(false);
+  };
+
   return h('div',{className:'login-bg'},
     h('div',{className:'l-glow1'}),h('div',{className:'l-glow2'}),h('div',{className:'l-grid'}),
     h('div',{className:'login-card ani-slide'},
@@ -1468,9 +1699,9 @@ function Login({onLogin, onViewOnly}) {
         h('h1',null,'AIS ',h('span',{style:{color:'#00B4D8'}},'Windows')),
         h('p',null,'EC-KPI Dashboard')
       ),
-      h('button',{className:'vo-btn',onClick:onViewOnly},
-        h('span',{className:'vo-btn-txt'},'👁  View Dashboard Without Login'),
-        h('span',{style:{color:'#FFD700',fontSize:15}},'→')
+      h('button',{className:'vo-btn',onClick:doGoogleLogin,disabled:loading,style:{borderColor:'rgba(0,180,216,.36)',background:'rgba(0,180,216,.08)'}},
+        h('span',{style:{fontSize:11,fontWeight:600,color:'#00B4D8'}},'🔐  Sign in with Google'),
+        h('span',{style:{color:'#00B4D8',fontSize:15}},'→')
       ),
       h('div',{className:'ltab-bar'},
         h('button',{className:'ltab'+(tab==='email'?' act':''),onClick:()=>{setTab('email');setErr('');}},'\u2709\ufe0f  Email Login'),
@@ -1478,7 +1709,7 @@ function Login({onLogin, onViewOnly}) {
       ),
       err&&h('div',{className:'lerr'},err),
       tab==='email'&&h('div',null,
-        h('div',{className:'demo-tip'},'Authorised users: sanju.gupta · rajath.m · chikimiki.ahmed @aisglass.com'),
+        h('div',{className:'demo-tip'},'Authorised: sanju.gupta / sanjumanager88 (Admin) · rajath.m (BEC) · pooja.chaudhary (DEC)'),
         h('div',{className:'fwrap'},
           h('label',{className:'flbl'},'EMAIL ADDRESS'),
           h('span',{className:'fico'},'\u2709\ufe0f'),
@@ -1499,7 +1730,7 @@ function Login({onLogin, onViewOnly}) {
               h('button',{className:'lbtn',style:{opacity:phone.length===10?1:.45},onClick:()=>phone.length===10&&setOtpSent(true)},'Send OTP')
             )
           :h('div',null,
-              h('p',{style:{fontSize:8.5,color:'rgba(255,255,255,.35)',textAlign:'center',marginBottom:10}},'\u2705 Demo OTP sent to +91 '+phone+' — enter any 6 digits'),
+              h('p',{style:{fontSize:8.5,color:'var(--fg-35)',textAlign:'center',marginBottom:10}},'\u2705 Demo OTP sent to +91 '+phone+' — enter any 6 digits'),
               h('div',{className:'otp-row'},otp.map((d,i)=>h('input',{key:i,id:'ob'+i,className:'obox',maxLength:1,value:d,onChange:e=>handleOtp(e.target.value,i)}))),
               h('button',{className:'lbtn',onClick:()=>alert('OTP login requires mobile setup — please use email.')},'Verify & Login')
             )
@@ -1513,42 +1744,42 @@ function Login({onLogin, onViewOnly}) {
 // ═══════════════════════════════════════════════════════════
 // EC TAB BAR
 // ═══════════════════════════════════════════════════════════
-function ECTabBar({userConfig, currentEc, setCurrentEc}) {
-  if(!userConfig) return null;
-  const {ecs, role} = userConfig;
+function ECTabBar({userConfig, ecList, currentEc, setCurrentEc}) {
+  if(!userConfig || !ecList.length) return null;
+  const {role} = userConfig;
 
   // Single EC — just show a label
-  if(ecs.length === 1) {
+  if(ecList.length === 1) {
     return h('div',{style:{
       padding:'6px 16px', background:'rgba(0,180,216,.08)',
       borderBottom:'1px solid rgba(0,180,216,.12)',
       display:'flex', alignItems:'center', gap:8
     }},
       h('span',{style:{fontSize:10,color:'rgba(0,180,216,.7)',fontWeight:600}},'\ud83c\udfe2'),
-      h('span',{style:{fontSize:10,fontWeight:600,color:'#00B4D8'}},EC_LABELS[ecs[0]]+' Experience Center'),
-      h('span',{style:{fontSize:9,color:'rgba(255,255,255,.3)',marginLeft:6}},role)
+      h('span',{style:{fontSize:10,fontWeight:600,color:'#00B4D8'}},ecList[0].name),
+      h('span',{style:{fontSize:9,color:'var(--fg-3)',marginLeft:6}},role)
     );
   }
 
-  // Admin — show tabs
+  // Admin (or a manager assigned to more than one centre) — show tabs
   const tabs = [
-    ...ecs.map(ec => ({ id:ec, label:'\ud83c\udfe2 '+EC_LABELS[ec] })),
+    ...ecList.map(ec => ({ id:ec.id, label:'\ud83c\udfe2 '+ec.name })),
     { id:'combined', label:'\ud83d\udcca Combined View' }
   ];
 
   return h('div',{style:{
     display:'flex', alignItems:'center', gap:4, padding:'6px 16px',
-    background:'rgba(0,0,0,.2)', borderBottom:'1px solid rgba(255,255,255,.06)',
+    background:'rgba(0,0,0,.2)', borderBottom:'1px solid var(--fg-06)',
     overflowX:'auto'
   }},
-    h('span',{style:{fontSize:9,color:'rgba(255,255,255,.35)',marginRight:4,whiteSpace:'nowrap',flexShrink:0}},'EC VIEW:'),
+    h('span',{style:{fontSize:9,color:'var(--fg-35)',marginRight:4,whiteSpace:'nowrap',flexShrink:0}},'EC VIEW:'),
     tabs.map(t => h('button',{key:t.id,
       onClick:()=>setCurrentEc(t.id),
       style:{
         padding:'4px 12px', borderRadius:7, border:'none', cursor:'pointer',
         fontSize:10, fontWeight:600, whiteSpace:'nowrap',
-        background: currentEc===t.id ? 'linear-gradient(135deg,#00B4D8,#0096C7)' : 'rgba(255,255,255,.06)',
-        color: currentEc===t.id ? '#fff' : 'rgba(255,255,255,.5)',
+        background: currentEc===t.id ? 'linear-gradient(135deg,#00B4D8,#0096C7)' : 'var(--fg-06)',
+        color: currentEc===t.id ? '#fff' : 'var(--fg-5)',
         transition:'all .15s', fontFamily:'inherit'
       }
     }, t.label))
@@ -1559,6 +1790,356 @@ function ECTabBar({userConfig, currentEc, setCurrentEc}) {
 
 // ═══════════════════════════════════════════════════════════
 // APP — Firebase-powered with multi-EC support
+// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// CUSTOM KPI MODULE — generic renderer for an admin-defined KPI. Reuses
+// KCWrap/DataTable/Modal exactly like the fixed KPI 4-11 modules; the only
+// difference is the field schema comes from Firestore instead of being
+// hardcoded per-KPI in source.
+// ═══════════════════════════════════════════════════════════
+function CustomKpiModule({definition, data, ecId, canEdit, showToast}){
+  const[modal,setModal]=useState(false);
+  const[editRow,setEditRow]=useState(null);
+  const[confirmId,setConfirmId]=useState(null);
+
+  const openAdd=()=>{setEditRow(null);setModal(true);};
+  const openEdit=row=>{setEditRow(row);setModal(true);};
+  const closeModal=()=>{setModal(false);setEditRow(null);};
+
+  const modalFields=(definition.fields||[]).map(f=>({
+    n:f.name, l:f.label, req:f.required,
+    type: f.type==='select' ? 'select' : (f.type||'text'),
+    opts: f.type==='select' ? (f.options||[]) : undefined,
+  }));
+
+  const handleSubmit=async(values)=>{
+    const { db, doc, addDoc, updateDoc, deleteDoc, collection, serverTimestamp } = window._fb;
+    try{
+      if(editRow){
+        await updateDoc(doc(db,'ec_custom_kpi_data',editRow.id), {...values, updatedAt:serverTimestamp()});
+        showToast('✅ Entry updated!');
+      } else {
+        await addDoc(collection(db,'ec_custom_kpi_data'), {...values, kpiId:definition.id, ecId, createdAt:serverTimestamp(), updatedAt:serverTimestamp()});
+        showToast('✅ Entry saved!');
+      }
+    }catch(e){ showToast('❌ Save failed: '+e.message); }
+    closeModal();
+  };
+  const confirmDelete=async()=>{
+    const { db, doc, deleteDoc } = window._fb;
+    try{ await deleteDoc(doc(db,'ec_custom_kpi_data',confirmId)); showToast('🗑 Entry deleted!'); }
+    catch(e){ showToast('❌ Delete failed: '+e.message); }
+    setConfirmId(null);
+  };
+
+  const cols=(definition.fields||[]).map(f=>({k:f.name,l:f.label}));
+
+  return h(KCWrap,{num:definition.icon||'✨',title:definition.title,badge:`${data.length} ${data.length===1?'Entry':'Entries'}`,canEdit,onAdd:openAdd},
+    h(DataTable,{cols,rows:data,onEdit:canEdit?openEdit:null,onDelete:canEdit?(id=>setConfirmId(id)):null}),
+    modal&&h(Modal,{title:'Add '+definition.title,editData:editRow,fields:modalFields,onSubmit:handleSubmit,onClose:closeModal}),
+    confirmId&&h(ConfirmDialog,{onConfirm:confirmDelete,onCancel:()=>setConfirmId(null)})
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS — Experience Centre management (Admin only)
+// ═══════════════════════════════════════════════════════════
+function Settings({ecList, onChanged, showToast}){
+  const[adding,setAdding]=useState(false);
+  const[form,setForm]=useState({name:'',city:'',code:'',googleSheetId:'',leadsTab:'Exp. Centre Footfall Entries',visitsTab:'Visitor Plan Sheet'});
+  const[syncing,setSyncing]=useState(null); // ec id currently syncing
+  const[syncStatus,setSyncStatus]=useState({}); // ec id -> latest ec_sync_status doc
+
+  useEffect(()=>{
+    const { db, collection, onSnapshot } = window._fb;
+    const unsub = onSnapshot(collection(db,'ec_sync_status'), snap=>{
+      const m={}; snap.forEach(d=>{m[d.id]=d.data();}); setSyncStatus(m);
+    }, err=>console.error('sync status watch:', err));
+    return unsub;
+  },[]);
+
+  // One-time seed of Delhi/Bangalore — bootstrapInitialCentres is idempotent
+  // (no-ops if a centre already exists), so it's safe to call opportunistically
+  // whenever Settings loads with an empty list rather than requiring a manual step.
+  useEffect(()=>{
+    if(ecList.length===0){
+      window._fb.callBootstrapInitialCentres()
+        .then(()=>onChanged&&onChanged())
+        .catch(e=>console.warn('[Settings] bootstrapInitialCentres:', e.message));
+    }
+  },[ecList.length]);
+
+  const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
+
+  const submitAdd=async()=>{
+    if(!form.name||!form.code){ showToast('❌ Name and Code are required.'); return; }
+    try{
+      const { db, doc, setDoc, serverTimestamp } = window._fb;
+      const ref = doc(db,'experienceCentres',form.code.trim().toLowerCase());
+      const payload = {
+        name:form.name.trim(), city:form.city.trim(), code:form.code.trim().toLowerCase(),
+        status:'pending', googleSheetId:form.googleSheetId.trim()||null,
+        sheetTabs: form.googleSheetId.trim()?{leads:form.leadsTab.trim(),visits:form.visitsTab.trim()}:null,
+        createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      };
+      await setDoc(ref, payload);
+      showToast('✅ Experience Centre created — now Validate & Sync its sheet.');
+      setForm({name:'',city:'',code:'',googleSheetId:'',leadsTab:'Exp. Centre Footfall Entries',visitsTab:'Visitor Plan Sheet'});
+      setAdding(false);
+      onChanged&&onChanged();
+    }catch(e){ showToast('❌ Failed to create centre: '+e.message); }
+  };
+
+  const toggleStatus=async(ec)=>{
+    try{
+      const ref = window._fb.doc(window._fb.db,'experienceCentres',ec.id);
+      await window._fb.updateDoc(ref, { status: ec.status==='active'?'inactive':'active', updatedAt: window._fb.serverTimestamp() });
+      onChanged&&onChanged();
+    }catch(e){ showToast('❌ Failed to update status: '+e.message); }
+  };
+
+  const runSync=async(ecId)=>{
+    setSyncing(ecId);
+    try{
+      const res = await window._fb.callSyncExperienceCentreSheet(ecId);
+      showToast(res.data.ok?'✅ Sync succeeded for '+ecId:'⚠️ Sync finished with issues — see status below');
+    }catch(e){ showToast('❌ Sync failed: '+e.message); }
+    setSyncing(null);
+  };
+
+  // ── Edit an existing centre's Google Sheet connection ───
+  const[editingSheet,setEditingSheet]=useState(null); // ec id currently being edited
+  const[sheetForm,setSheetForm]=useState({googleSheetId:'',leadsTab:'',visitsTab:''});
+
+  const startEditSheet=(ec)=>{
+    setSheetForm({
+      googleSheetId: ec.googleSheetId||'',
+      leadsTab: ec.sheetTabs?.leads||'Exp. Centre Footfall Entries',
+      visitsTab: ec.sheetTabs?.visits||'Visitor Plan Sheet',
+    });
+    setEditingSheet(ec.id);
+  };
+
+  const submitSheetEdit=async(ec)=>{
+    try{
+      const ref = window._fb.doc(window._fb.db,'experienceCentres',ec.id);
+      const googleSheetId = sheetForm.googleSheetId.trim();
+      await window._fb.updateDoc(ref, {
+        googleSheetId: googleSheetId || null,
+        sheetTabs: googleSheetId ? { leads: sheetForm.leadsTab.trim(), visits: sheetForm.visitsTab.trim() } : null,
+        // Connecting a sheet on a still-pending centre (e.g. Bangalore once
+        // its sheet exists) is the clear signal it's ready to go live.
+        status: googleSheetId && ec.status==='pending' ? 'active' : ec.status,
+        updatedAt: window._fb.serverTimestamp(),
+      });
+      showToast('✅ Sheet connection updated — Validate & Sync Now to pull it in.');
+      setEditingSheet(null);
+      onChanged&&onChanged();
+    }catch(e){ showToast('❌ Failed to update sheet: '+e.message); }
+  };
+
+  // ── Custom KPI Modules ──────────────────────────────────
+  const blankField=()=>({name:'',label:'',type:'text',options:''});
+  const[kpiDefs,setKpiDefs]=useState([]);
+  const[kpiAdding,setKpiAdding]=useState(false);
+  const[kpiForm,setKpiForm]=useState({title:'',icon:'✨',fields:[blankField()]});
+
+  useEffect(()=>subscribeCustomKpiDefs(setKpiDefs),[]);
+
+  const updKpiField=(i,k,v)=>setKpiForm(f=>{
+    const fields=[...f.fields]; fields[i]={...fields[i],[k]:v}; return {...f,fields};
+  });
+  const addKpiField=()=>setKpiForm(f=>({...f,fields:[...f.fields,blankField()]}));
+  const removeKpiField=(i)=>setKpiForm(f=>({...f,fields:f.fields.filter((_,idx)=>idx!==i)}));
+
+  const submitKpiDef=async()=>{
+    if(!kpiForm.title.trim() || !kpiForm.fields.length || kpiForm.fields.some(f=>!f.name.trim()||!f.label.trim())){
+      showToast('❌ Title and every field name/label are required.'); return;
+    }
+    try{
+      const { db, collection, addDoc, serverTimestamp } = window._fb;
+      await addDoc(collection(db,'ec_custom_kpis'), {
+        title: kpiForm.title.trim(),
+        icon: kpiForm.icon.trim()||'✨',
+        fields: kpiForm.fields.map(f=>{
+          const base={ name:f.name.trim().replace(/\s+/g,'_'), label:f.label.trim(), type:f.type };
+          if(f.type==='select') base.options=f.options.split(',').map(o=>o.trim()).filter(Boolean);
+          return base;
+        }),
+        createdAt: serverTimestamp(),
+      });
+      showToast('✅ Custom KPI module created!');
+      setKpiForm({title:'',icon:'✨',fields:[blankField()]});
+      setKpiAdding(false);
+    }catch(e){ showToast('❌ Failed to create module: '+e.message); }
+  };
+
+  const deleteKpiDef=async(id)=>{
+    try{
+      await window._fb.deleteDoc(window._fb.doc(window._fb.db,'ec_custom_kpis',id));
+      showToast('🗑 Module removed.');
+    }catch(e){ showToast('❌ Failed to remove module: '+e.message); }
+  };
+
+  // ── Consolidated data export ────────────────────────────
+  const[exporting,setExporting]=useState(false);
+  const[exportEc,setExportEc]=useState('combined');
+
+  const exportDataset=async(colName,label)=>{
+    setExporting(true);
+    try{
+      const { db, collection, query, where, getDocs } = window._fb;
+      const ecIds = exportEc==='combined' ? ecList.map(e=>e.id) : [exportEc];
+      if(!ecIds.length){ showToast('❌ No Experience Centre to export.'); setExporting(false); return; }
+      const snap = await getDocs(query(collection(db,colName), where('ecId','in',ecIds.slice(0,30))));
+      const rows=[]; snap.forEach(d=>rows.push({id:d.id, ...d.data()}));
+      const flat = colName==='ec_sales_plans'
+        ? rows.flatMap(p=>(p.lines||[]).map(l=>({ecId:p.ecId, salespersonName:p.salespersonName, salespersonId:p.salespersonId, ...l})))
+        : rows;
+      if(!flat.length){ showToast('No '+label+' records for this selection.'); setExporting(false); return; }
+      downloadCsv(`${label}-${exportEc}.csv`, objectsToCsv(flat));
+      showToast(`✅ Exported ${flat.length} ${label} record(s).`);
+    }catch(e){ showToast('❌ Export failed: '+e.message); }
+    setExporting(false);
+  };
+
+  return h('div',null,
+    h('div',{className:'kc'},
+      h('div',{className:'kc-hdr'},
+        h('div',{className:'kc-title'},h('p',null,'Experience Centre Management'),h('span',null,ecList.length+' centre(s)')),
+        h('button',{className:'add-btn',onClick:()=>setAdding(a=>!a)},adding?'Cancel':'+ Add Experience Centre')
+      ),
+      h('div',{className:'kc-body'},
+        adding && h('div',{style:{marginBottom:16,padding:14,borderRadius:10,background:'var(--fg-03)',border:'1px solid var(--fg-07)'}},
+          h('div',{className:'m-body',style:{padding:0,marginBottom:10}},
+            h('div',{className:'mfield'},h('label',null,'Experience Centre Name *'),h('input',{value:form.name,onChange:e=>upd('name',e.target.value),placeholder:'e.g. Mumbai Experience Centre'})),
+            h('div',{className:'mfield'},h('label',null,'City'),h('input',{value:form.city,onChange:e=>upd('city',e.target.value),placeholder:'e.g. Mumbai'})),
+            h('div',{className:'mfield'},h('label',null,'Code / Identifier *'),h('input',{value:form.code,onChange:e=>upd('code',e.target.value),placeholder:'e.g. mumbai (lowercase, no spaces)'})),
+            h('div',{className:'mfield'},h('label',null,'Google Sheet ID (optional — can add later)'),h('input',{value:form.googleSheetId,onChange:e=>upd('googleSheetId',e.target.value),placeholder:'from the sheet URL: /d/THIS_PART/edit'})),
+            h('div',{className:'mfield'},h('label',null,'Leads Tab Name'),h('input',{value:form.leadsTab,onChange:e=>upd('leadsTab',e.target.value)})),
+            h('div',{className:'mfield'},h('label',null,'Visits Tab Name'),h('input',{value:form.visitsTab,onChange:e=>upd('visitsTab',e.target.value)}))
+          ),
+          h('button',{className:'btn-s',onClick:submitAdd},'💾 Save Experience Centre')
+        ),
+        ecList.map(ec=>{
+          const status = syncStatus[ec.id];
+          return h('div',{key:ec.id,style:{padding:'12px 14px',borderRadius:10,background:'var(--fg-03)',border:'1px solid var(--fg-06)',marginBottom:10}},
+            h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}},
+              h('div',null,
+                h('span',{style:{fontSize:12,fontWeight:700,fontFamily:'Rajdhani,sans-serif'}},ec.name),
+                h('span',{style:{marginLeft:8},className:'badge '+(ec.status==='active'?'bg':ec.status==='pending'?'by':'br')},ec.status)
+              ),
+              h('div',{className:'row-act',style:{gap:7}},
+                h('button',{className:'print-btn',disabled:syncing===ec.id,onClick:()=>runSync(ec.id)}, syncing===ec.id?'⏳ Syncing...':'🔄 Validate & Sync Now'),
+                h('button',{className:'print-btn',onClick:()=>editingSheet===ec.id?setEditingSheet(null):startEditSheet(ec)}, editingSheet===ec.id?'Cancel':(ec.googleSheetId?'✏️ Edit Sheet':'🔗 Connect Sheet')),
+                h('button',{className:'print-btn',onClick:()=>toggleStatus(ec)}, ec.status==='active'?'Deactivate':'Activate')
+              )
+            ),
+            h('div',{style:{fontSize:9.5,color:'var(--fg-4)',marginBottom:6}},
+              ec.city||'—',' · ',ec.googleSheetId?'Sheet connected':'No sheet connected'
+            ),
+            editingSheet===ec.id && h('div',{style:{padding:'10px 12px',marginBottom:8,borderRadius:8,background:'var(--fg-04)',border:'1px solid var(--fg-08)'}},
+              h('div',{className:'m-body',style:{padding:0,marginBottom:8}},
+                h('div',{className:'mfield full'},h('label',null,'Google Sheet ID'),h('input',{value:sheetForm.googleSheetId,onChange:e=>setSheetForm(f=>({...f,googleSheetId:e.target.value})),placeholder:'from the sheet URL: /d/THIS_PART/edit'})),
+                h('div',{className:'mfield'},h('label',null,'Leads Tab Name'),h('input',{value:sheetForm.leadsTab,onChange:e=>setSheetForm(f=>({...f,leadsTab:e.target.value}))})),
+                h('div',{className:'mfield'},h('label',null,'Visits Tab Name'),h('input',{value:sheetForm.visitsTab,onChange:e=>setSheetForm(f=>({...f,visitsTab:e.target.value}))}))
+              ),
+              h('button',{className:'btn-s',onClick:()=>submitSheetEdit(ec)},'💾 Save Sheet Connection')
+            ),
+            status && h('div',{style:{fontSize:9,color:'var(--fg-5)'}},
+              h('div',null,'Last synced: ', status.lastSyncedAt? new Date(status.lastSyncedAt.seconds?status.lastSyncedAt.seconds*1000:status.lastSyncedAt).toLocaleString() : '—'),
+              h('div',{style:{display:'flex',gap:10,marginTop:3,flexWrap:'wrap'}},
+                Object.entries(status.checks||{}).map(([k,v])=>h('span',{key:k,style:{color:v?'#4ADE80':'#F87171'}},(v?'✓ ':'✕ ')+k))
+              ),
+              status.errors&&status.errors.length>0 && h('div',{style:{color:'#F87171',marginTop:4}}, status.errors.join(' · ')),
+              status.counts && h('div',{style:{marginTop:4,color:'var(--fg-35)'}},
+                `Leads: ${status.counts.leads?.total ?? 0} (${status.counts.leads?.written ?? 0} updated) · Visits: ${status.counts.visits?.total ?? 0} (${status.counts.visits?.written ?? 0} updated)`)
+            )
+          );
+        }),
+        !ecList.length && h('div',{className:'empty'},'No Experience Centres configured yet.')
+      )
+    ),
+
+    h('div',{className:'kc'},
+      h('div',{className:'kc-hdr'},
+        h('div',{className:'kc-title'},h('p',null,'Custom KPI Modules'),h('span',null,kpiDefs.length+' module(s)')),
+        h('button',{className:'add-btn',onClick:()=>setKpiAdding(a=>!a)},kpiAdding?'Cancel':'+ Add Custom KPI')
+      ),
+      h('div',{className:'kc-body'},
+        kpiAdding && h('div',{style:{marginBottom:16,padding:14,borderRadius:10,background:'var(--fg-03)',border:'1px solid var(--fg-07)'}},
+          h('div',{className:'m-body',style:{padding:0,marginBottom:10}},
+            h('div',{className:'mfield'},h('label',null,'Module Title *'),h('input',{value:kpiForm.title,onChange:e=>setKpiForm(f=>({...f,title:e.target.value})),placeholder:'e.g. Vendor Relationship Score'})),
+            h('div',{className:'mfield'},h('label',null,'Icon (emoji)'),h('input',{value:kpiForm.icon,onChange:e=>setKpiForm(f=>({...f,icon:e.target.value})),placeholder:'✨'}))
+          ),
+          h('div',{style:{fontSize:8.5,fontWeight:600,color:'var(--fg-45)',letterSpacing:'.06em',margin:'10px 0 6px'}},'FIELDS'),
+          kpiForm.fields.map((f,i)=>h('div',{key:i,style:{display:'grid',gridTemplateColumns:f.type==='select'?'1fr 1fr 1fr 1fr auto':'1fr 1fr 1fr auto',gap:7,marginBottom:7,alignItems:'center'}},
+            h('input',{value:f.name,onChange:e=>updKpiField(i,'name',e.target.value),placeholder:'field_name',style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}}),
+            h('input',{value:f.label,onChange:e=>updKpiField(i,'label',e.target.value),placeholder:'Label shown to user',style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}}),
+            h('select',{value:f.type,onChange:e=>updKpiField(i,'type',e.target.value),style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}},
+              h('option',{value:'text'},'Text'),h('option',{value:'number'},'Number'),h('option',{value:'date'},'Date'),h('option',{value:'select'},'Select')
+            ),
+            f.type==='select' && h('input',{value:f.options,onChange:e=>updKpiField(i,'options',e.target.value),placeholder:'Option A, Option B, ...',style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}}),
+            kpiForm.fields.length>1 && h('button',{className:'act-btn act-del',onClick:()=>removeKpiField(i)},'🗑')
+          )),
+          h('button',{className:'print-btn',onClick:addKpiField,style:{marginBottom:12}},'+ Add Field'),
+          h('div',null,h('button',{className:'btn-s',onClick:submitKpiDef},'💾 Save Custom KPI Module'))
+        ),
+        kpiDefs.map(def=>h('div',{key:def.id,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 14px',borderRadius:10,background:'var(--fg-03)',border:'1px solid var(--fg-06)',marginBottom:8}},
+          h('div',null,
+            h('span',{style:{fontSize:14,marginRight:8}},def.icon||'✨'),
+            h('span',{style:{fontSize:11.5,fontWeight:600}},def.title),
+            h('span',{style:{fontSize:9,color:'var(--fg-4)',marginLeft:8}},(def.fields||[]).length+' field(s)')
+          ),
+          h('button',{className:'act-btn act-del',onClick:()=>deleteKpiDef(def.id)},'🗑')
+        )),
+        !kpiDefs.length && !kpiAdding && h('div',{className:'empty'},'No custom KPI modules yet.')
+      )
+    ),
+
+    h('div',{className:'kc'},
+      h('div',{className:'kc-hdr'},
+        h('div',{className:'kc-title'},h('p',null,'Export Data'),h('span',null,'CSV downloads'))
+      ),
+      h('div',{className:'kc-body'},
+        h('div',{className:'mfield',style:{maxWidth:280,marginBottom:12}},
+          h('label',null,'Experience Centre'),
+          h('select',{value:exportEc,onChange:e=>setExportEc(e.target.value)},
+            h('option',{value:'combined'},'Combined (All Centres)'),
+            ecList.map(ec=>h('option',{key:ec.id,value:ec.id},ec.name))
+          )
+        ),
+        h('div',{style:{display:'flex',flexWrap:'wrap',gap:8}},
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_leads','leads')},'⬇ Leads (Sheet)'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_visits','visits')},'⬇ Visits (Sheet)'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_kpi_data','manual-kpi-data')},'⬇ Manual KPI Data (4-11)'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_sales_plans','sales-plans')},'⬇ Sales Plans'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_custom_kpi_data','custom-kpi-data')},'⬇ Custom KPI Data')
+        )
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// MANAGEMENT REPORT — placeholder (Phase 8). Requirements not yet given —
+// architecture stays modular so real reporting can be added later without
+// restructuring the app. Do not invent metrics here.
+// ═══════════════════════════════════════════════════════════
+function ManagementReport(){
+  return h('div',{className:'kc'},
+    h('div',{className:'kc-body',style:{textAlign:'center',padding:'50px 20px'}},
+      h('div',{style:{fontSize:32,marginBottom:14}},'📄'),
+      h('p',{style:{fontSize:14,fontWeight:600,marginBottom:6}},'Management Report'),
+      h('p',{style:{fontSize:11,color:'var(--fg-4)',maxWidth:380,margin:'0 auto'}},
+        'Management reporting will be configured here once requirements are provided.'
+      )
+    )
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
+// APP — Firebase-powered, multi-Experience-Centre by configuration
 // ═══════════════════════════════════════════════════════════
 const NAV=[
   {id:'dashboard',ico:'🏠',lbl:'Dashboard',sub:'Overview'},
@@ -1574,83 +2155,118 @@ const NAV=[
   {id:'kpi10',ico:'📈',lbl:'Sales Plan',sub:'KPI 10'},
   {id:'kpi11',ico:'💬',lbl:'Customer Feedback',sub:'KPI 11'},
   {id:'analytics',ico:'🧠',lbl:'Analytics & Insights',sub:'AI Insights'},
+  {id:'report',ico:'📄',lbl:'Management Report',sub:'Report'},
+  {id:'settings',ico:'⚙️',lbl:'Settings',sub:'Admin only',adminOnly:true},
 ];
 
 const TITLES={
   dashboard:'EC-KPI Dashboard — Overview',
-  kpi1:'KPI 1 — Online Lead Conversion',kpi2:'KPI 2 — Architect Invitations',
+  kpi1:'KPI 1 — Lead / Enquiry Conversion',kpi2:'KPI 2 — Architect Invitations',
   kpi3:'KPI 3 — Customer Footfall',kpi4:'KPI 4 — Showroom Upkeep',
   kpi5:'KPI 5 — Data Management',kpi6:'KPI 6 — Presentation Skills',
   kpi7:'KPI 7 — Architect Feedback',kpi8:'KPI 8 — Expense Management',
   kpi9:'KPI 9 — Audit Score',kpi10:'KPI 10 — Sales Plan',
-  kpi11:'KPI 11 — Customer Feedback',analytics:'Analytics & AI Insights'
+  kpi11:'KPI 11 — Customer Feedback',analytics:'Analytics & AI Insights',
+  report:'Management Report',settings:'Settings — Experience Centre Management'
 };
 
-const DR={
-  'Oct 2025':{s:'2025-10-01',e:'2025-10-31'},
-  'Nov 2025':{s:'2025-11-01',e:'2025-11-30'},
-  'Dec 2025':{s:'2025-12-01',e:'2025-12-31'},
-  'Q4 2025':{s:'2025-10-01',e:'2025-12-31'}
-};
+// Relative date ranges — replaces the old hardcoded Oct/Nov/Dec 2025 (which
+// only made sense against the removed mock data). Real sheet data spans
+// 2020-present, so ranges are computed against today instead of fixed months.
+function buildDateRanges(){
+  const fmt=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const today=new Date(); const y=today.getFullYear(), m=today.getMonth();
+  const last=(days)=>{const s=new Date(today);s.setDate(s.getDate()-days);return {s:fmt(s),e:fmt(today)};};
+  const thisMonth={s:fmt(new Date(y,m,1)),e:fmt(today)};
+  const qStart=Math.floor(m/3)*3;
+  const thisQuarter={s:fmt(new Date(y,qStart,1)),e:fmt(today)};
+  return {
+    'Last 30 Days': last(30),
+    'Last 90 Days': last(90),
+    'This Month': thisMonth,
+    'This Quarter': thisQuarter,
+    'All Time': null,
+  };
+}
+const DR = buildDateRanges();
 
 function App() {
   // ── Auth state ──────────────────────────────────────────
-  const[fbUser,  setFbUser]   = useState(null);   // Firebase user object
-  const[authReady,setAuthReady]= useState(false);  // Auth listener attached
-  const[viewOnly,setViewOnly]  = useState(false);
-  const[screen,  setScreen]   = useState('loading'); // 'loading'|'login'|'app'
+  const[fbUser,  setFbUser]   = useState(null);
+  const[authReady,setAuthReady]= useState(false);
+  const[screen,  setScreen]   = useState('loading'); // 'loading'|'login'|'app'|'denied'
 
-  // ── EC state ────────────────────────────────────────────
+  // ── Role + Experience Centre state — Firestore-backed ────
+  const[userConfig,setUserConfig]= useState(null); // {role, ecs, name}
+  const[ecList,   setEcList]  = useState([]);       // [{id,name,city,status,...}]
   const[currentEc,setCurrentEc]= useState(null);
-  const userConfig = fbUser ? getUserConfig(fbUser.email) : null;
+  const[ecRefreshTick,setEcRefreshTick]= useState(0);
 
   // ── Data state (from Firestore) ──────────────────────────
   const[rawKpi,  setRawKpi]   = useState([]);
   const[rawPlans,setRawPlans] = useState([]);
+  const[rawLeads,setRawLeads] = useState([]);
+  const[rawVisits,setRawVisits]= useState([]);
+  const[customKpiDefs,setCustomKpiDefs]= useState([]);
+  const[rawCustomKpiData,setRawCustomKpiData]= useState([]);
   const[loadingData,setLoadingData]= useState(false);
 
   // ── UI state ─────────────────────────────────────────────
   const[page,    setPage]     = useState('dashboard');
   const[slim,    setSlim]     = useState(false);
-  const[selDate, setSelDate]  = useState('Q4 2025');
+  const[selDate, setSelDate]  = useState('This Quarter');
   const[toast,   setToast]    = useState(null);
+  const[theme,   setTheme]    = useState(()=>localStorage.getItem('ec-theme')||'dark');
+
+  useEffect(()=>{
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('ec-theme', theme);
+  },[theme]);
 
   const showToast = useCallback(msg => {
     setToast(msg);
     setTimeout(() => setToast(null), 2600);
   }, []);
 
+  const loadEcList = useCallback(async (cfg) => {
+    const centres = cfg.role === 'admin' ? await loadAllExperienceCentres() : await loadExperienceCentres(cfg.ecs);
+    setEcList(centres);
+    // Admin lands on Combined View by default (a manager only ever has one
+    // centre in practice, so 'combined' vs a single id is moot for them).
+    const fallback = cfg.role === 'admin' && centres.length > 1 ? 'combined' : (centres[0]?.id || null);
+    setCurrentEc(prev => (prev && (prev==='combined' || centres.some(c=>c.id===prev))) ? prev : fallback);
+  }, []);
+
   // ── Firebase Auth listener ────────────────────────────────
   useEffect(() => {
     let unsubAuth = null;
 
+    async function handleUser(user) {
+      setFbUser(user);
+      setAuthReady(true);
+      if (!user) {
+        setUserConfig(null); setEcList([]); setCurrentEc(null);
+        setScreen('login');
+        return;
+      }
+      const cfg = await loadUserConfig(user);
+      if (!cfg) { setScreen('denied'); return; }
+      setUserConfig(cfg);
+      await loadEcList(cfg);
+      setScreen('app');
+    }
+
     function init() {
       if(!window._fb) { setTimeout(init, 100); return; }
       const { auth, onAuthStateChanged } = window._fb;
-      unsubAuth = onAuthStateChanged(auth, user => {
-        setFbUser(user);
-        setAuthReady(true);
-        if(user) {
-          const cfg = getUserConfig(user.email);
-          setCurrentEc(cfg.ecs[0]);
-          setScreen('app');
-          setViewOnly(false);
-        } else {
-          setScreen('login');
-        }
-      });
+      unsubAuth = onAuthStateChanged(auth, handleUser);
     }
 
-    // Try immediately (module may already be loaded)
     if(window._fbReady) {
       init();
     } else {
-      // Listen for the fbReady event
       window.addEventListener('fbReady', init, {once:true});
-      // Fallback: if module never fires (CSP, network), show login after 5s
-      const fallback = setTimeout(() => {
-        if(!authReady) { setAuthReady(true); setScreen('login'); }
-      }, 5000);
+      const fallback = setTimeout(() => { setScreen(s => s==='loading' ? 'login' : s); setAuthReady(true); }, 5000);
       return () => {
         clearTimeout(fallback);
         window.removeEventListener('fbReady', init);
@@ -1658,52 +2274,69 @@ function App() {
       };
     }
     return () => { if(unsubAuth) unsubAuth(); };
-  }, []);
+  }, [loadEcList]);
 
-  // ── Subscribe Firestore data when EC changes ──────────────
+  // Re-load the EC list when Settings changes something (add/activate/etc).
   useEffect(() => {
-    if(!currentEc && !viewOnly) return;
+    if (ecRefreshTick && userConfig) loadEcList(userConfig);
+  }, [ecRefreshTick]);
+
+  // ── Subscribe manual-entry KPI data (KPI 4-11) ────────────
+  useEffect(() => {
+    if(!currentEc) { setRawKpi([]); setRawPlans([]); return; }
     setLoadingData(true);
-
-    // Determine which ECs to fetch
-    const ecIds = currentEc === 'combined'
-      ? ['bangalore','delhi']
-      : viewOnly
-        ? ['bangalore','delhi']
-        : currentEc ? [currentEc] : ['bangalore','delhi'];
-
-    const unsubKpi  = subscribeKpiData(ecIds, rows => {
-      setRawKpi(rows);
-      setLoadingData(false);
-    });
+    const ecIds = currentEc === 'combined' ? ecList.map(e=>e.id) : [currentEc];
+    if(!ecIds.length){ setLoadingData(false); return; }
+    const unsubKpi  = subscribeKpiData(ecIds, rows => { setRawKpi(rows); setLoadingData(false); });
     const unsubPlan = subscribePlanData(ecIds, rows => setRawPlans(rows));
-
     return () => { unsubKpi(); unsubPlan(); };
-  }, [currentEc, viewOnly]);
+  }, [currentEc, ecList]);
 
-  // ── First-load seed check (after auth, before rendering data) ──
+  // ── Subscribe Google-Sheet-derived data (KPI 1-3) ─────────
   useEffect(() => {
-    if(fbUser && !viewOnly) {
-      checkAndSeedIfEmpty(fbUser.email);
-    }
+    if(!currentEc) { setRawLeads([]); setRawVisits([]); return; }
+    const ecIds = currentEc === 'combined' ? ecList.map(e=>e.id) : [currentEc];
+    if(!ecIds.length) return;
+    const unsubLeads  = subscribeLeads(ecIds, setRawLeads);
+    const unsubVisits = subscribeVisits(ecIds, setRawVisits);
+    return () => { unsubLeads(); unsubVisits(); };
+  }, [currentEc, ecList]);
+
+  // ── Custom KPI modules (definitions are global; data is per-EC) ──
+  useEffect(() => {
+    if(!fbUser || !window._fb) return; // rule requires isSignedIn() — don't attempt pre-login
+    return subscribeCustomKpiDefs(setCustomKpiDefs);
   }, [fbUser]);
+  useEffect(() => {
+    if(!currentEc) { setRawCustomKpiData([]); return; }
+    const ecIds = currentEc === 'combined' ? ecList.map(e=>e.id) : [currentEc];
+    if(!ecIds.length) return;
+    return subscribeCustomKpiData(ecIds, setRawCustomKpiData);
+  }, [currentEc, ecList]);
 
   // ── Derive typed data collections from raw Firestore rows ──
   const byType = useCallback((type) =>
     rawKpi.filter(r => r.kpiType === type), [rawKpi]);
 
   // ── Date filter ──────────────────────────────────────────
+  const[customRange, setCustomRange] = useState({s:'',e:''});
+  const[showCustomPicker, setShowCustomPicker] = useState(false);
+
   const fdate = useCallback((items, field='date') => {
-    const r = DR[selDate];
+    const r = selDate==='Custom' ? (customRange.s && customRange.e ? customRange : null) : DR[selDate];
     if(!r) return items;
     return items.filter(i => (i[field]||'') >= r.s && (i[field]||'') <= r.e);
-  }, [selDate]);
+  }, [selDate, customRange]);
+
+  const filteredLeads  = useMemo(()=>fdate(rawLeads,'dateKey'),  [rawLeads, fdate]);
+  const filteredVisits = useMemo(()=>fdate(rawVisits,'dateKey'), [rawVisits, fdate]);
 
   // ── Stats ────────────────────────────────────────────────
   const stats = useMemo(() => {
-    const ff  = fdate(byType('footfall'));
-    const lds = fdate(byType('leads'));
-    const conv= lds.filter(l=>l.convertedToVisit).length;
+    const won=filteredLeads.filter(l=>l.stage==='Won').length;
+    const lost=filteredLeads.filter(l=>l.stage==='Lost').length;
+    const quotedStage=filteredLeads.filter(l=>l.stage==='Quoted'||l.stage==='Quoting').length;
+    const reachedQuote=won+lost+quotedStage;
     const afb = fdate(byType('archFb'));
     const avgR= afb.length ? afb.reduce((a,f)=>a+f.rating,0)/afb.length : 0;
     const aus = byType('audits');
@@ -1712,25 +2345,23 @@ function App() {
     const sw  = fdate(byType('showroom'));
     const swAvg=sw.length?(sw.reduce((a,s)=>a+s.score,0)/sw.length).toFixed(1):0;
     return {
-      footfall: ff.length,
-      leads: lds.length,
-      convRate: lds.length ? Math.round(conv/lds.length*100) : 0,
+      footfall: filteredLeads.length,
+      leads: reachedQuote,
+      convRate: reachedQuote ? Math.round(won/reachedQuote*100) : 0,
       nps: Math.round(avgR*20),
       audit: auPct,
       showroom: swAvg,
     };
-  }, [rawKpi, fdate, selDate]);
+  }, [filteredLeads, byType, fdate]);
 
-  // ── CRUD — Firestore-backed ──────────────────────────────
+  // ── CRUD — Firestore-backed (KPI 4-11 manual-entry only) ──
   const add = useCallback(async (kpiType, rec) => {
-    const ecId = currentEc === 'combined' ? 'bangalore' : (currentEc || 'bangalore');
+    const ecId = currentEc === 'combined' ? ecList[0]?.id : currentEc;
+    if(!ecId){ showToast('❌ No Experience Centre selected.'); return; }
     try {
-      await fsAdd(KPI_COLLECTION, {
-        ...rec, kpiType, ecId,
-        createdBy: fbUser?.email || 'viewer',
-      });
+      await fsAdd(KPI_COLLECTION, { ...rec, kpiType, ecId, createdBy: fbUser?.email || 'unknown' });
     } catch(e) { showToast('❌ Save failed: '+e.message); }
-  }, [currentEc, fbUser]);
+  }, [currentEc, ecList, fbUser]);
 
   const upd = useCallback(async (colKey, id, changes) => {
     try {
@@ -1749,50 +2380,55 @@ function App() {
   // ── Logout ────────────────────────────────────────────────
   const logout = useCallback(async () => {
     try { await window._fb.signOut(window._fb.auth); } catch(e) {}
-    setFbUser(null); setViewOnly(false); setCurrentEc(null);
-    setRawKpi([]); setRawPlans([]); setScreen('login');
+    setFbUser(null); setUserConfig(null); setEcList([]); setCurrentEc(null);
+    setRawKpi([]); setRawPlans([]); setRawLeads([]); setRawVisits([]);
+    setScreen('login');
   }, []);
 
   // ── Screens ───────────────────────────────────────────────
   if(screen === 'loading' || !authReady) {
-    return h('div',{style:{height:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',background:'#0A1628'}},
+    return h('div',{style:{height:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',background:'var(--bg)'}},
       h('div',{style:{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#00B4D8,#0096C7)',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Rajdhani,sans-serif',fontWeight:700,fontSize:18,marginBottom:14,animation:'pulse 1.5s ease-in-out infinite'}},'AIS'),
-      h('p',{style:{fontSize:12,color:'rgba(255,255,255,.5)'}},'\u23f3 Connecting to AIS Windows EC-KPI...')
+      h('p',{style:{fontSize:12,color:'var(--fg-5)'}},'⏳ Connecting to AIS Windows EC-KPI...')
     );
   }
 
   if(screen === 'login') {
-    return h(Login,{
-      onLogin: user => {
-        setFbUser(user);
-        const cfg = getUserConfig(user.email);
-        setCurrentEc(cfg.ecs[0]);
-        setScreen('app');
-        setViewOnly(false);
-      },
-      onViewOnly: () => {
-        setViewOnly(true);
-        setCurrentEc('combined');
-        setScreen('app');
-      }
-    });
+    return h(React.Fragment,null,
+      h(InstallBanner,null),
+      h(Login,{ onLogin: () => { /* onAuthStateChanged drives the rest */ } })
+    );
+  }
+
+  if(screen === 'denied') {
+    return h('div',{style:{height:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',background:'var(--bg)',gap:14,padding:20,textAlign:'center'}},
+      h('div',{style:{fontSize:32}},'🔒'),
+      h('p',{style:{fontSize:13,fontWeight:600,color:'var(--text)'}},'No access configured for this account'),
+      h('p',{style:{fontSize:10.5,color:'var(--fg-4)',maxWidth:340}},'This account is signed in but has no Experience Centre access assigned yet. Ask an Admin to add you in Settings → Experience Centre Management.'),
+      h('button',{className:'lbtn',style:{width:'auto',padding:'9px 22px'},onClick:logout},'Sign out')
+    );
   }
 
   // ── Main App Shell ────────────────────────────────────────
-  const canEdit = !viewOnly && !!fbUser;
+  const isAdmin = userConfig?.role === 'admin';
+  const canEdit = !!fbUser;
+  const resolvedEcId = currentEc === 'combined' ? ecList[0]?.id : currentEc;
+  const customNavItems = customKpiDefs.map(def => ({ id:'custom_'+def.id, ico:def.icon||'✨', lbl:def.title, sub:'Custom' }));
+  // Custom modules slot in right after the fixed KPI 1-11 (before
+  // Analytics/Report/Settings), same conceptual tier as the other KPIs.
+  const baseNav = NAV.filter(n => !n.adminOnly || isAdmin);
+  const analyticsIdx = baseNav.findIndex(n => n.id==='analytics');
+  const visibleNav = [...baseNav.slice(0,analyticsIdx), ...customNavItems, ...baseNav.slice(analyticsIdx)];
 
-  // EC label for header
-  const ecLabel = currentEc==='combined' ? 'Combined View — Bangalore + Delhi'
-    : currentEc ? EC_LABELS[currentEc]+' Experience Center'
+  const ecName = id => ecList.find(e=>e.id===id)?.name || id;
+  const ecLabel = currentEc==='combined' ? 'Combined View — '+ecList.map(e=>e.name).join(' + ')
+    : currentEc ? ecName(currentEc)
     : 'AIS Windows';
 
   const kpiProps = { canEdit, add, upd, del, showToast };
 
   // Page renderer
   const renderPage = () => {
-    const fL  = fdate(byType('leads'));
-    const fA  = fdate(byType('archs'));
-    const fFF = fdate(byType('footfall'));
     const fSW = fdate(byType('showroom'));
     const fDM = fdate(byType('datamgmt'), 'dueDate');
     const fSk = fdate(byType('skills'));
@@ -1801,20 +2437,23 @@ function App() {
     const fCF = fdate(byType('custFb'));
     const fAu = byType('audits');
 
-    if(loadingData) return h('div',{style:{padding:40,textAlign:'center',color:'rgba(255,255,255,.4)',fontSize:13}},
+    if(page==='settings') return isAdmin ? h(Settings,{ecList,onChanged:()=>setEcRefreshTick(t=>t+1),showToast}) : null;
+    if(page==='report') return h(ManagementReport,null);
+
+    if(loadingData) return h('div',{style:{padding:40,textAlign:'center',color:'var(--fg-4)',fontSize:13}},
       h('div',{style:{fontSize:28,marginBottom:12}},'⏳'),
       h('p',null,'Loading Firestore data...')
     );
 
     const allData = {
       salesPlans: rawPlans,
-      leads:fL, archs:fA, footfall:fFF, showroom:fSW,
+      leads:filteredLeads, visits:filteredVisits, showroom:fSW,
       datamgmt:fDM, skills:fSk, archFb:fAF, expenses:fEx, audits:fAu, custFb:fCF
     };
 
-    if(page==='kpi1')  return h(KPI1,{...kpiProps,data:fL});
-    if(page==='kpi2')  return h(KPI2,{...kpiProps,data:fA});
-    if(page==='kpi3')  return h(KPI3,{...kpiProps,data:fFF});
+    if(page==='kpi1')  return h(KPI1,{leads:filteredLeads});
+    if(page==='kpi2')  return h(KPI2,{visits:filteredVisits});
+    if(page==='kpi3')  return h(KPI3,{leads:filteredLeads});
     if(page==='kpi4')  return h(KPI4,{...kpiProps,data:fSW});
     if(page==='kpi5')  return h(KPI5,{...kpiProps,data:fDM});
     if(page==='kpi6')  return h(KPI6,{...kpiProps,data:fSk});
@@ -1824,18 +2463,23 @@ function App() {
     if(page==='kpi10') return h(KPI10,{data:rawPlans,upd,showToast});
     if(page==='kpi11') return h(KPI11,{...kpiProps,data:fCF});
     if(page==='analytics') return h(Analytics,{allData});
+    if(page.startsWith('custom_')){
+      const defId = page.slice('custom_'.length);
+      const def = customKpiDefs.find(d=>d.id===defId);
+      if(!def) return null;
+      return h(CustomKpiModule,{definition:def, data:rawCustomKpiData.filter(r=>r.kpiId===defId), ecId:resolvedEcId, canEdit, showToast});
+    }
 
     // Dashboard — overview + all KPIs
     return h('div',null,
       h(OverviewCards,{stats}),
-      // Combined view banner
       currentEc==='combined'&&h('div',{style:{padding:'10px 14px',marginBottom:12,borderRadius:10,background:'rgba(255,215,0,.08)',border:'1px solid rgba(255,215,0,.2)',fontSize:10,color:'rgba(255,215,0,.8)'}},
-        '📊 Combined View — showing aggregated data from Bangalore + Delhi ECs'
+        '📊 Combined View — showing aggregated data from '+ecList.map(e=>e.name).join(' + ')
       ),
       h(Analytics,{allData}),
-      h(KPI1,{...kpiProps,data:fL}),
-      h(KPI2,{...kpiProps,data:fA}),
-      h(KPI3,{...kpiProps,data:fFF}),
+      h(KPI1,{leads:filteredLeads}),
+      h(KPI2,{visits:filteredVisits}),
+      h(KPI3,{leads:filteredLeads}),
       h(KPI4,{...kpiProps,data:fSW}),
       h(KPI5,{...kpiProps,data:fDM}),
       h(KPI6,{...kpiProps,data:fSk}),
@@ -1843,12 +2487,13 @@ function App() {
       h(KPI8,{...kpiProps,data:fEx}),
       h(KPI9,{...kpiProps,data:fAu}),
       h(KPI10,{data:rawPlans,upd,showToast}),
-      h(KPI11,{...kpiProps,data:fCF})
+      h(KPI11,{...kpiProps,data:fCF}),
+      ...customKpiDefs.map(def => h(CustomKpiModule,{key:def.id, definition:def, data:rawCustomKpiData.filter(r=>r.kpiId===def.id), ecId:resolvedEcId, canEdit, showToast}))
     );
   };
 
   return h('div',{className:'app'},
-    // Toast
+    h(InstallBanner,null),
     toast && h(Toast,{msg:toast,onDone:()=>setToast(null)}),
 
     // ── Sidebar ──────────────────────────────────────────
@@ -1865,9 +2510,8 @@ function App() {
           onClick:()=>setSlim(!slim)
         }, slim?'→':'←')
       ),
-      viewOnly&&!slim&&h('div',{className:'vo-badge'},h('span',null,'👁 View Only Mode')),
       h('div',{className:'sb-nav'},
-        NAV.map(n=>h('button',{key:n.id,className:'nav-item'+(page===n.id?' act':''),onClick:()=>setPage(n.id)},
+        visibleNav.map(n=>h('button',{key:n.id,className:'nav-item'+(page===n.id?' act':''),onClick:()=>setPage(n.id)},
           h('div',{className:'nav-ico'},n.ico),
           !slim&&h('div',{className:'nav-txt'},h('p',null,n.lbl),h('span',null,n.sub))
         ))
@@ -1876,8 +2520,8 @@ function App() {
         h('button',{className:'nav-item',onClick:logout},
           h('div',{className:'nav-ico'},'🚪'),
           !slim&&h('div',{className:'nav-txt'},
-            h('p',null, viewOnly?'Back to Login':'Log Out'),
-            h('span',null, viewOnly?'Sign in to edit':'EC Manager')
+            h('p',null,'Log Out'),
+            h('span',null, userConfig?.role||'')
           )
         )
       )
@@ -1885,44 +2529,45 @@ function App() {
 
     // ── Main ─────────────────────────────────────────────
     h('div',{className:'main'},
-      // Header
       h('div',{className:'hdr'},
         h('div',{className:'hdr-title'},
-          h('p',null, TITLES[page]||'Dashboard'),
+          h('p',null, TITLES[page] || customKpiDefs.find(d=>'custom_'+d.id===page)?.title || 'Dashboard'),
           h('span',null, ecLabel+' · AIS Windows Ltd')
         ),
         h('div',{className:'hdr-sep'}),
-        h('div',{className:'date-strip'},
-          ['Oct 2025','Nov 2025','Dec 2025','Q4 2025'].map(d=>
-            h('button',{key:d,className:'dp'+(selDate===d?' act':''),onClick:()=>setSelDate(d)},d)
+        h(LiveClock,null),
+        page!=='settings'&&page!=='report'&&h('div',{style:{position:'relative'}},
+          h('div',{className:'date-strip'},
+            Object.keys(DR).map(d=>
+              h('button',{key:d,className:'dp'+(selDate===d?' act':''),onClick:()=>{setSelDate(d);setShowCustomPicker(false);}},d)
+            ),
+            h('button',{className:'dp'+(selDate==='Custom'?' act':''),onClick:()=>setShowCustomPicker(s=>!s)},'📅 Custom'+(selDate==='Custom'&&customRange.s?` (${customRange.s}→${customRange.e})`:''))
+          ),
+          showCustomPicker && h('div',{style:{position:'absolute',top:'110%',right:0,zIndex:50,padding:12,borderRadius:10,background:'var(--surface)',border:'1px solid var(--fg-1)',boxShadow:'0 12px 32px rgba(0,0,0,.35)',display:'flex',gap:8,alignItems:'flex-end'}},
+            h('div',{className:'mfield'},h('label',null,'FROM'),h('input',{type:'date',value:customRange.s,onChange:e=>setCustomRange(r=>({...r,s:e.target.value})),style:{padding:'6px 8px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}})),
+            h('div',{className:'mfield'},h('label',null,'TO'),h('input',{type:'date',value:customRange.e,onChange:e=>setCustomRange(r=>({...r,e:e.target.value})),style:{padding:'6px 8px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}})),
+            h('button',{className:'btn-s',style:{padding:'6px 12px'},disabled:!customRange.s||!customRange.e,onClick:()=>{setSelDate('Custom');setShowCustomPicker(false);}},'Apply')
           )
         ),
+        h('button',{className:'print-btn',onClick:()=>window.location.reload()},'🔄 Refresh'),
+        h('button',{className:'print-btn',onClick:()=>setTheme(t=>t==='dark'?'light':'dark'),title:'Toggle theme'}, theme==='dark'?'☀️ Light':'🌙 Dark'),
         h('button',{className:'print-btn',onClick:()=>window.print()},'🖨 Print'),
-        viewOnly
-          ? h('div',{style:{display:'flex',alignItems:'center',gap:6,padding:'5px 9px',borderRadius:8,background:'rgba(255,215,0,.09)',border:'1px solid rgba(255,215,0,.2)'}},
-              h('span',{style:{fontSize:9.5,fontWeight:600,color:'#FFD700'}},'👁 View Only')
-            )
-          : fbUser && h('div',{className:'hdr-user'},
-              h('div',{className:'avatar'}, fbUser.email?.[0]?.toUpperCase()||'U'),
-              h('div',null,
-                h('p',null, getUserConfig(fbUser.email).name),
-                h('span',null, getUserConfig(fbUser.email).role)
-              )
-            )
+        fbUser && h('div',{className:'hdr-user'},
+          h('div',{className:'avatar'}, fbUser.email?.[0]?.toUpperCase()||'U'),
+          h('div',null,
+            h('p',null, userConfig?.name||fbUser.email),
+            h('span',null, userConfig?.role||'')
+          )
+        )
       ),
 
-      // EC Tab Bar
-      h(ECTabBar,{
-        userConfig: viewOnly ? {ecs:['bangalore','delhi'],role:'Viewer'} : userConfig,
-        currentEc,
-        setCurrentEc
-      }),
+      h(ECTabBar,{ userConfig, ecList, currentEc, setCurrentEc }),
 
-      // Content
       h('div',{className:'content'}, renderPage(), h('div',{style:{height:28}}))
     )
   );
 }
+
 
 
 ReactDOM.createRoot(document.getElementById('root')).render(h(App,null));
