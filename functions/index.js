@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore } = require('firebase-admin/firestore');
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
@@ -109,4 +110,80 @@ exports.scheduledSheetSync = onSchedule({ schedule: 'every 2 hours', region: 'as
       logger.error(`Sync failed for ${d.id}`, { error: err.message });
     }
   }
+});
+
+// ── Invite-link provisioning (Phase 11) ──────────────────────────────
+// Admin generates a one-time link scoped to one email + one Experience
+// Centre. Anyone can open the link and see which centre/role it's for
+// (ec_invites/{token} is a public get-by-token, same pattern already
+// proven in Partner Connect's own invites/{token} collection — the token
+// itself is the secret, a high-entropy random string, not the read rule).
+// Actually granting access happens only here, server-side, gated on the
+// signed-in Google account's email matching the invite's target email —
+// never a client-side check, so a leaked link is still useless to anyone
+// but the person it was generated for.
+exports.createEcInvite = onCall({ region: 'asia-south1' }, async (request) => {
+  await assertAdmin(request.auth);
+  const { email, ecId, role } = request.data || {};
+  if (!email || !ecId) {
+    throw new HttpsError('invalid-argument', 'email and ecId are required.');
+  }
+  const targetEmail = String(email).trim().toLowerCase();
+  const grantedRole = role === 'admin' ? 'admin' : 'manager';
+
+  const ecSnap = await db.collection('experienceCentres').doc(ecId).get();
+  if (!ecSnap.exists) throw new HttpsError('not-found', 'Experience Centre not found.');
+
+  const token = crypto.randomBytes(24).toString('base64url');
+  await db.collection('ec_invites').doc(token).set({
+    targetEmail,
+    ecId,
+    ecName: ecSnap.data().name || ecId,
+    role: grantedRole,
+    status: 'pending',
+    createdBy: request.auth.uid,
+    createdAt: new Date(),
+  });
+  return { token };
+});
+
+exports.consumeEcInvite = onCall({ region: 'asia-south1' }, async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in required.');
+  const token = request.data && request.data.token;
+  if (!token) throw new HttpsError('invalid-argument', 'token is required.');
+
+  const ref = db.collection('ec_invites').doc(token);
+  const snap = await ref.get();
+  if (!snap.exists) throw new HttpsError('not-found', 'This invite link is invalid or has been removed.');
+  const invite = snap.data();
+  if (invite.status === 'consumed') {
+    throw new HttpsError('failed-precondition', 'This invite has already been used. Ask an Admin for a new link if you still need access.');
+  }
+
+  const signedInEmail = (request.auth.token.email || '').toLowerCase();
+  if (signedInEmail !== invite.targetEmail) {
+    throw new HttpsError('permission-denied', `This invite is for ${invite.targetEmail} — please sign in with that Google account instead.`);
+  }
+
+  const uid = request.auth.uid;
+  const userRef = db.collection('users').doc(uid);
+  const userSnap = await userRef.get();
+  const existing = userSnap.exists ? userSnap.data() : null;
+  const mergedEcIds = existing && Array.isArray(existing.ecIds) && !existing.ecIds.includes(invite.ecId)
+    ? [...existing.ecIds, invite.ecId]
+    : (existing ? existing.ecIds || [invite.ecId] : [invite.ecId]);
+
+  await userRef.set({
+    email: signedInEmail,
+    name: (existing && existing.name) || request.auth.token.name || signedInEmail.split('@')[0],
+    // Never downgrades an existing admin — an invite only ever adds access.
+    role: existing && existing.role === 'admin' ? 'admin' : invite.role,
+    ecIds: mergedEcIds,
+    updatedAt: new Date(),
+    ...(existing ? {} : { createdAt: new Date() }),
+  }, { merge: true });
+
+  await ref.update({ status: 'consumed', consumedAt: new Date(), consumedBy: uid });
+
+  return { ecId: invite.ecId, ecName: invite.ecName, role: invite.role };
 });

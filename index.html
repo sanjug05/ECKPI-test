@@ -405,6 +405,8 @@ window._fb = {
   callBootstrapLegacyUser: () => httpsCallable(_fns, 'bootstrapLegacyUser')(),
   callBootstrapInitialCentres: () => httpsCallable(_fns, 'bootstrapInitialCentres')(),
   callSyncExperienceCentreSheet: (ecId) => httpsCallable(_fns, 'syncExperienceCentreSheet')({ ecId }),
+  callCreateEcInvite: (email, ecId, role) => httpsCallable(_fns, 'createEcInvite')({ email, ecId, role }),
+  callConsumeEcInvite: (token) => httpsCallable(_fns, 'consumeEcInvite')({ token }),
 };
 window._fbReady = true;
 window.dispatchEvent(new Event('fbReady'));
@@ -2007,6 +2009,41 @@ function Settings({ecList, onChanged, showToast}){
     }catch(e){ showToast('❌ Failed to update sheet: '+e.message); }
   };
 
+  // ── Invite Manager (Phase 11) ────────────────────────────
+  const[invitingEc,setInvitingEc]=useState(null);
+  const[inviteForm,setInviteForm]=useState({email:'',role:'manager'});
+  const[ecInvites,setEcInvites]=useState({}); // ecId -> [{id, ...}]
+
+  useEffect(()=>{
+    const { db, collection, onSnapshot } = window._fb;
+    const unsub = onSnapshot(collection(db,'ec_invites'), snap=>{
+      const byEc={};
+      snap.forEach(d=>{ const data=d.data(); (byEc[data.ecId]=byEc[data.ecId]||[]).push({id:d.id,...data}); });
+      setEcInvites(byEc);
+    }, err=>console.error('invites watch:', err));
+    return unsub;
+  },[]);
+
+  const inviteLinkFor=(token)=> window.location.origin + window.location.pathname + '?invite=' + token;
+
+  const submitInvite=async(ec)=>{
+    if(!inviteForm.email.trim()){ showToast('❌ Email is required.'); return; }
+    try{
+      const res = await window._fb.callCreateEcInvite(inviteForm.email.trim(), ec.id, inviteForm.role);
+      const url = inviteLinkFor(res.data.token);
+      try{ await navigator.clipboard.writeText(url); showToast('✅ Invite link copied to clipboard!'); }
+      catch{ showToast('✅ Invite created: '+url); }
+      setInviteForm({email:'',role:'manager'});
+      setInvitingEc(null);
+    }catch(e){ showToast('❌ Failed to create invite: '+e.message); }
+  };
+
+  const copyInviteLink=async(token)=>{
+    const url=inviteLinkFor(token);
+    try{ await navigator.clipboard.writeText(url); showToast('✅ Link copied!'); }
+    catch{ showToast(url); }
+  };
+
   // ── Custom KPI Modules ──────────────────────────────────
   const blankField=()=>({name:'',label:'',type:'text',options:''});
   const[kpiDefs,setKpiDefs]=useState([]);
@@ -2101,6 +2138,7 @@ function Settings({ecList, onChanged, showToast}){
               h('div',{className:'row-act',style:{gap:7}},
                 h('button',{className:'print-btn',disabled:syncing===ec.id,onClick:()=>runSync(ec.id)}, syncing===ec.id?'⏳ Syncing...':'🔄 Validate & Sync Now'),
                 h('button',{className:'print-btn',onClick:()=>editingSheet===ec.id?setEditingSheet(null):startEditSheet(ec)}, editingSheet===ec.id?'Cancel':(ec.googleSheetId?'✏️ Edit Sheet':'🔗 Connect Sheet')),
+                h('button',{className:'print-btn',onClick:()=>invitingEc===ec.id?setInvitingEc(null):setInvitingEc(ec.id)}, invitingEc===ec.id?'Cancel':'✉️ Invite Manager'),
                 h('button',{className:'print-btn',onClick:()=>toggleStatus(ec)}, ec.status==='active'?'Deactivate':'Activate')
               )
             ),
@@ -2114,6 +2152,19 @@ function Settings({ecList, onChanged, showToast}){
                 h('div',{className:'mfield'},h('label',null,'Visits Tab Name'),h('input',{value:sheetForm.visitsTab,onChange:e=>setSheetForm(f=>({...f,visitsTab:e.target.value}))}))
               ),
               h('button',{className:'btn-s',onClick:()=>submitSheetEdit(ec)},'💾 Save Sheet Connection')
+            ),
+            invitingEc===ec.id && h('div',{style:{padding:'10px 12px',marginBottom:8,borderRadius:8,background:'var(--fg-04)',border:'1px solid var(--fg-08)'}},
+              h('div',{className:'m-body',style:{padding:0,marginBottom:8}},
+                h('div',{className:'mfield full'},h('label',null,'Manager Email (their Google account)'),h('input',{type:'email',value:inviteForm.email,onChange:e=>setInviteForm(f=>({...f,email:e.target.value})),placeholder:'name@aisglass.com'})),
+                h('div',{className:'mfield'},h('label',null,'Role'),h('select',{value:inviteForm.role,onChange:e=>setInviteForm(f=>({...f,role:e.target.value}))},h('option',{value:'manager'},'Manager'),h('option',{value:'admin'},'Admin')))
+              ),
+              h('button',{className:'btn-s',onClick:()=>submitInvite(ec)},'🔗 Generate & Copy Link')
+            ),
+            (ecInvites[ec.id]||[]).length>0 && h('div',{style:{marginBottom:8}},
+              (ecInvites[ec.id]||[]).map(inv=>h('div',{key:inv.id,style:{display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:9,padding:'5px 8px',borderRadius:6,background:'var(--fg-03)',marginBottom:3}},
+                h('span',null, inv.targetEmail+' · '+inv.role+' · ', h('span',{className:'badge '+(inv.status==='consumed'?'bg':'by')},inv.status)),
+                inv.status==='pending' && h('button',{className:'act-btn act-edit',title:'Copy link',onClick:()=>copyInviteLink(inv.id)},'📋')
+              ))
             ),
             status && h('div',{style:{fontSize:9,color:'var(--fg-5)'}},
               h('div',null,'Last synced: ', status.lastSyncedAt? new Date(status.lastSyncedAt.seconds?status.lastSyncedAt.seconds*1000:status.lastSyncedAt).toLocaleString() : '—'),
@@ -2259,11 +2310,84 @@ function buildDateRanges(){
 }
 const DR = buildDateRanges();
 
+// ── Invite-link landing screen (Phase 11) ──────────────────────────
+// Shown instead of the normal login/app flow whenever the URL carries
+// ?invite=TOKEN. Reading the invite doc is a public get-by-token (the
+// token itself is the secret); actually granting access happens only in
+// consumeEcInvite server-side, gated on the signed-in email matching —
+// this screen just drives that call and shows what it's for beforehand.
+function InviteLanding({token}){
+  const[state,setState]=useState('loading'); // loading|ready|error
+  const[info,setInfo]=useState(null);
+  const[err,setErr]=useState('');
+  const[working,setWorking]=useState(false);
+
+  useEffect(()=>{
+    let cancelled=false;
+    function tryFetch(){
+      if(!window._fb){ setTimeout(tryFetch,150); return; }
+      const { db, doc, getDoc } = window._fb;
+      getDoc(doc(db,'ec_invites',token)).then(snap=>{
+        if(cancelled) return;
+        if(!snap.exists()){ setErr('This invite link is invalid or has been removed.'); setState('error'); return; }
+        const data=snap.data();
+        if(data.status==='consumed'){ setErr('This invite has already been used. Ask an Admin for a new link if you still need access.'); setState('error'); return; }
+        setInfo(data); setState('ready');
+      }).catch(e=>{ if(!cancelled){ setErr(e.message); setState('error'); } });
+    }
+    tryFetch();
+    return ()=>{cancelled=true;};
+  },[token]);
+
+  const accept = async () => {
+    setWorking(true); setErr('');
+    try{
+      await window._fb.signInWithGoogle();
+      await window._fb.callConsumeEcInvite(token);
+      // Hard reload without the invite param — simplest robust way to let
+      // the normal auth flow pick up the freshly-written users/{uid} doc,
+      // rather than hand-patching React state across two async operations.
+      window.location.href = window.location.origin + window.location.pathname;
+    }catch(e){
+      setErr(e.message || 'Something went wrong — please try again.');
+      setWorking(false);
+    }
+  };
+
+  const goToLogin = () => {
+    window.history.replaceState({}, '', window.location.origin + window.location.pathname);
+    window.location.reload();
+  };
+
+  return h('div',{className:'login-bg'},
+    h('div',{className:'l-glow1'}),h('div',{className:'l-glow2'}),h('div',{className:'l-grid'}),
+    h('div',{className:'login-card ani-slide'},
+      h('div',{className:'l-logo'},
+        h('div',{className:'l-badge'},'AIS'),
+        h('h1',null,'You’re ',h('span',{style:{color:'#00B4D8'}},'Invited'))
+      ),
+      state==='loading' && h('p',{style:{fontSize:11,color:'var(--fg-5)',textAlign:'center'}},'Checking invite…'),
+      state==='ready' && h('div',null,
+        h('p',{style:{fontSize:11.5,color:'var(--text)',textAlign:'center',marginBottom:4}},'You’ve been invited to join'),
+        h('p',{style:{fontSize:16,fontWeight:700,color:'#00B4D8',textAlign:'center',marginBottom:4,fontFamily:'Rajdhani,sans-serif'}}, info.ecName),
+        h('p',{style:{fontSize:10.5,color:'var(--fg-5)',textAlign:'center',marginBottom:18}}, `as ${info.role} · sign in with ${info.targetEmail}`),
+        err && h('div',{className:'lerr'},err),
+        h('button',{className:'lbtn',disabled:working,onClick:accept}, working?'⏳ Working...':'🔐 Sign in with Google to Accept')
+      ),
+      state==='error' && h('div',null,
+        h('div',{className:'lerr'},err),
+        h('button',{className:'lbtn',onClick:goToLogin},'Go to Login')
+      )
+    )
+  );
+}
+
 function App() {
   // ── Auth state ──────────────────────────────────────────
   const[fbUser,  setFbUser]   = useState(null);
   const[authReady,setAuthReady]= useState(false);
   const[screen,  setScreen]   = useState('loading'); // 'loading'|'login'|'app'|'denied'
+  const[inviteToken] = useState(() => new URLSearchParams(window.location.search).get('invite'));
 
   // ── Role + Experience Centre state — Firestore-backed ────
   const[userConfig,setUserConfig]= useState(null); // {role, ecs, name}
@@ -2465,6 +2589,13 @@ function App() {
   }, []);
 
   // ── Screens ───────────────────────────────────────────────
+  // Invite-link takes priority over everything else — including an
+  // already-signed-in session, since the whole point is letting the
+  // invited person confirm/switch to the right Google account.
+  if(inviteToken) {
+    return h(InviteLanding,{token:inviteToken});
+  }
+
   if(screen === 'loading' || !authReady) {
     return h('div',{style:{height:'100vh',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',background:'var(--bg)'}},
       h('div',{style:{width:52,height:52,borderRadius:14,background:'linear-gradient(135deg,#00B4D8,#0096C7)',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'Rajdhani,sans-serif',fontWeight:700,fontSize:18,marginBottom:14,animation:'pulse 1.5s ease-in-out infinite'}},'AIS'),

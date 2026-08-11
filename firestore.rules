@@ -530,6 +530,20 @@ service cloud.firestore {
       allow update, delete: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
     }
 
+    // Invite links (Phase 11) — named ec_invites, distinct from Partner
+    // Connect's own invites/{token} above, same collection shape and same
+    // reasoning: the token is a server-generated high-entropy secret, so a
+    // direct get-by-exact-id pre-auth is safe (it's how the invite landing
+    // screen shows "you've been invited to X" before sign-in). Listing the
+    // whole collection is admin-only. Actually granting access happens only
+    // in consumeEcInvite (Admin SDK, bypasses these rules) — never a direct
+    // client write, so the email-match check can't be bypassed.
+    match /ec_invites/{token} {
+      allow get: if true;
+      allow list: if ecIsAdmin();
+      allow write: if false;
+    }
+
     // Everything else gets rules added when its feature is built. Deny
     // by default until then.
     match /{document=**} {
