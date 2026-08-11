@@ -1,12 +1,12 @@
-// One-time migration data only — mirrors the EC_CONFIG object that used to
-// live in index.html. Used exclusively by bootstrapLegacyUser to let the 3
-// pre-existing accounts self-provision their Firestore role doc on first
-// login under the new model. Not consulted anywhere else; new users are
-// created by an admin via Settings, not added here.
+// Bootstrap allowlist for accounts created directly in Firebase Auth
+// (Console) rather than through the invite-link flow (planned, not yet
+// built — see index.html Settings). Consulted once per account, on first
+// login, by bootstrapLegacyUser; after that the role lives in Firestore
+// users/{uid} and this list is irrelevant to that account.
 const LEGACY_SEED = {
   'sanju.gupta@aisglass.com': { role: 'admin', ecs: ['delhi', 'bangalore'], name: 'Sanju Gupta' },
   'rajath.m@aisglass.com': { role: 'manager', ecs: ['bangalore'], name: 'Rajath M' },
-  'chikimiki.ahmed@aisglass.com': { role: 'manager', ecs: ['delhi'], name: 'Chikimiki Ahmed' },
+  'pooja.chaudhary@aisglass.com': { role: 'manager', ecs: ['delhi'], name: 'Pooja Chaudhary' },
 };
 
 module.exports = { LEGACY_SEED };

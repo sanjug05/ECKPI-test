@@ -47,7 +47,7 @@ exports.bootstrapInitialCentres = onCall({ region: 'asia-south1' }, async (reque
   await assertAdmin(request.auth);
   const centres = {
     delhi: {
-      name: 'Delhi Experience Centre',
+      name: 'Delhi Experience Centre (DEC)',
       city: 'Delhi',
       code: 'delhi',
       status: 'active',
@@ -55,7 +55,7 @@ exports.bootstrapInitialCentres = onCall({ region: 'asia-south1' }, async (reque
       sheetTabs: { leads: 'Exp. Centre Footfall Entries', visits: 'Visitor Plan Sheet' },
     },
     bangalore: {
-      name: 'Bangalore Experience Centre',
+      name: 'Bangalore Experience Centre (BEC)',
       city: 'Bangalore',
       code: 'bangalore',
       status: 'pending',
