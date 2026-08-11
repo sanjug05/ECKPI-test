@@ -4,6 +4,13 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>AIS Windows EC-KPI Dashboard</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="icon" href="icon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="icon.svg"/>
+<meta name="theme-color" content="#00B4D8"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="EC-KPI"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
 <style>
@@ -412,8 +419,58 @@ console.log('[Firebase] aispartnerconnect (EC-KPI Dashboard app) ready');
 <!-- App -->
 <script>
 'use strict';
-const {useState,useMemo,useCallback,useEffect}=React;
+const {useState,useMemo,useCallback,useEffect,useRef}=React;
 const h=React.createElement;
+
+// ── PWA install support ───────────────────────────────────────
+// Chrome/Edge/Android fire beforeinstallprompt when the app meets
+// installability criteria (manifest + service worker + HTTPS). We stash
+// the event instead of letting the browser show its own mini-infobar, so
+// InstallBanner below can show our own prompt immediately on load.
+window._installPromptEvent = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  window._installPromptEvent = e;
+  window.dispatchEvent(new Event('eckpiCanInstall'));
+});
+window.addEventListener('appinstalled', () => { window._installPromptEvent = null; });
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+function InstallBanner(){
+  const[visible,setVisible]=useState(false);
+  const[dismissed,setDismissed]=useState(()=>sessionStorage.getItem('eckpi-install-dismissed')==='1');
+  const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+
+  useEffect(()=>{
+    if(window._installPromptEvent) setVisible(true);
+    const onCanInstall=()=>setVisible(true);
+    window.addEventListener('eckpiCanInstall', onCanInstall);
+    return ()=>window.removeEventListener('eckpiCanInstall', onCanInstall);
+  },[]);
+
+  if(isStandalone || dismissed || !visible || !window._installPromptEvent) return null;
+
+  const install = async () => {
+    const evt = window._installPromptEvent;
+    if(!evt) return;
+    evt.prompt();
+    await evt.userChoice;
+    window._installPromptEvent = null;
+    setVisible(false);
+  };
+  const dismiss = () => {
+    sessionStorage.setItem('eckpi-install-dismissed','1');
+    setDismissed(true);
+  };
+
+  return h('div',{style:{position:'fixed',top:12,left:'50%',transform:'translateX(-50%)',zIndex:400,display:'flex',alignItems:'center',gap:10,padding:'9px 12px 9px 16px',borderRadius:12,background:'var(--surface)',border:'1px solid rgba(0,180,216,.35)',boxShadow:'0 12px 30px rgba(0,0,0,.35)'}},
+    h('span',{style:{fontSize:11,fontWeight:600,color:'var(--text)'}},'📲 Install AIS EC-KPI Dashboard for quick access'),
+    h('button',{className:'btn-s',style:{padding:'6px 12px',fontSize:10}, onClick:install},'Install'),
+    h('button',{className:'m-close',onClick:dismiss},'×')
+  );
+}
 
 
 // ═══════════════════════════════════════════════════════════
@@ -779,6 +836,19 @@ function Toast({msg,onDone}){
   return h('div',{className:'toast-wrap'},h('div',{className:'toast-msg'},msg));
 }
 
+// Live clock — mainly for when the app is running fullscreen (installed as
+// a PWA, or via the browser's fullscreen), where the OS clock isn't visible.
+function LiveClock(){
+  const[now,setNow]=useState(new Date());
+  useEffect(()=>{const t=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(t);},[]);
+  const time=now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const date=now.toLocaleDateString('en-IN',{weekday:'short',day:'2-digit',month:'short',year:'numeric'});
+  return h('div',{style:{display:'flex',flexDirection:'column',alignItems:'flex-end',lineHeight:1.25,marginRight:4}},
+    h('span',{style:{fontSize:11,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:'#00B4D8'}},time),
+    h('span',{style:{fontSize:8,color:'var(--fg-4)'}},date)
+  );
+}
+
 // ══ CONFIRM DIALOG ═══════════════════════════════════════════
 
 function ConfirmDialog({onConfirm,onCancel}){
@@ -849,7 +919,40 @@ function useKpiState(col,add,upd,del,showToast){
   return{modal,editRow,confirmId,openAdd,openEdit,closeModal,handleSubmit,handleDelete,confirmDelete,cancelDelete:()=>setConfirmId(null)};
 }
 
-function DataTable({cols,rows,ps=10,onEdit,onDelete}){
+// ── CSV export — used by DataTable's per-table export and Settings' ──
+function csvCell(v){
+  if(v===null||v===undefined) return '';
+  const s = typeof v==='object' ? JSON.stringify(v) : String(v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function rowsToCsv(cols, rows){
+  const header = cols.map(c=>csvCell(c.l||c.k)).join(',');
+  const lines = rows.map(row => cols.map(c=>csvCell(row[c.k])).join(','));
+  return [header, ...lines].join('\r\n');
+}
+function downloadCsv(filename, csvString){
+  const blob = new Blob(['﻿'+csvString], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+// Schema-less CSV builder for the consolidated Settings export, where rows
+// can come from different KPI types with different field sets — column set
+// is the union of every key seen, rather than a fixed cols[] definition.
+function objectsToCsv(rows){
+  if(!rows.length) return '';
+  const keySet=new Set();
+  rows.forEach(r=>Object.keys(r).forEach(k=>keySet.add(k)));
+  const keys=[...keySet].filter(k=>k!=='id');
+  const header=keys.map(csvCell).join(',');
+  const lines=rows.map(r=>keys.map(k=>csvCell(r[k])).join(','));
+  return [header,...lines].join('\r\n');
+}
+
+function DataTable({cols,rows,ps=10,onEdit,onDelete,exportName}){
   const[page,setPage]=useState(0);
   const[q,setQ]=useState('');
   const filtered=useMemo(()=>q?rows.filter(r=>Object.values(r).some(v=>String(v||'').toLowerCase().includes(q.toLowerCase()))):rows,[rows,q]);
@@ -859,7 +962,8 @@ function DataTable({cols,rows,ps=10,onEdit,onDelete}){
   return h('div',null,
     h('div',{className:'srch-row'},
       h('input',{className:'srch',placeholder:'🔍 Search records...',value:q,onChange:e=>{setQ(e.target.value);setPage(0);}}),
-      h('span',{className:'rec-cnt'},filtered.length+' records')
+      h('span',{className:'rec-cnt'},filtered.length+' records'),
+      h('button',{className:'print-btn',style:{marginLeft:'auto'},onClick:()=>downloadCsv((exportName||'export')+'.csv', rowsToCsv(cols,filtered))},'⬇ Export CSV')
     ),
     h('div',{className:'twrap'},
       h('table',{className:'dt'},
@@ -889,7 +993,58 @@ function DataTable({cols,rows,ps=10,onEdit,onDelete}){
 // KPI CARD WRAPPER
 // ═══════════════════════════════════════════════════════════
 
-function KCWrap({num,title,badge,children,canEdit,onAdd,defOpen=true,numColor}){
+// ── CSV import (KPI 4-11 manual-entry modules only — never KPI 1-3, which
+// stay read-only sheet-sourced data; importing there would recreate the
+// exact "two competing values for one fact" problem Section 31 rules out).
+function parseCsvClient(text){
+  const rows=[]; let row=[],field='',inQ=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){field+='"';i++;} else inQ=false; }
+      else field+=c;
+    } else if(c==='"'){ inQ=true; }
+    else if(c===','){ row.push(field); field=''; }
+    else if(c==='\r'){ }
+    else if(c==='\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+    else field+=c;
+  }
+  if(field.length||row.length){ row.push(field); rows.push(row); }
+  if(!rows.length) return [];
+  const header=rows[0].map(x=>x.trim());
+  return rows.slice(1).filter(r=>r.some(v=>(v||'').trim())).map(r=>{
+    const rec={}; header.forEach((hd,i)=>rec[hd]=(r[i]||'').trim()); return rec;
+  });
+}
+
+function ImportCsvButton({fields, onImport, showToast}){
+  const inputRef=useRef(null);
+  const handleFile=async(e)=>{
+    const file=e.target.files[0];
+    e.target.value='';
+    if(!file) return;
+    try{
+      const text=await file.text();
+      const records=parseCsvClient(text);
+      if(!records.length){ showToast('❌ CSV has no data rows.'); return; }
+      // Match CSV columns to this KPI's fields by label first, then by
+      // field name — tolerant of the exact export/import column naming.
+      const mapped=records.map(rec=>{
+        const out={};
+        fields.forEach(f=>{ out[f.n]= rec[f.l] ?? rec[f.n] ?? ''; });
+        return out;
+      });
+      await onImport(mapped);
+      showToast(`✅ Imported ${mapped.length} row(s).`);
+    }catch(err){ showToast('❌ Import failed: '+err.message); }
+  };
+  return h('span',null,
+    h('input',{ref:inputRef,type:'file',accept:'.csv',style:{display:'none'},onChange:handleFile}),
+    h('button',{className:'print-btn',onClick:e=>{e.stopPropagation();inputRef.current?.click();}},'⬆ Import CSV')
+  );
+}
+
+function KCWrap({num,title,badge,children,canEdit,onAdd,defOpen=true,numColor,importFields,onImportRows,showToast}){
   const[open,setOpen]=useState(defOpen);
   return h('div',{className:'kc'},
     h('div',{className:'kc-hdr',onClick:()=>setOpen(!open)},
@@ -899,6 +1054,7 @@ function KCWrap({num,title,badge,children,canEdit,onAdd,defOpen=true,numColor}){
       ),
       h('div',{className:'kc-right'},
         canEdit&&onAdd&&open&&h('button',{className:'add-btn',onClick:e=>{e.stopPropagation();onAdd();}},'+ Add'),
+        canEdit&&importFields&&onImportRows&&open&&h(ImportCsvButton,{fields:importFields,onImport:onImportRows,showToast}),
         h('span',{className:'chev'},open?'▲':'▼')
       )
     ),
@@ -1035,7 +1191,13 @@ function KPI4({data,add,upd,del,canEdit,showToast}){
   const trend=Object.entries(trendMap).sort(([a],[b])=>a.localeCompare(b)).slice(-20).map(([d,v])=>({label:d.slice(8),v:parseFloat((v.t/v.c).toFixed(1))}));
   const sc=v=>v>=8?'#4ADE80':v>=6?'#FFD700':'#F87171';
   const cols=[{k:'date',l:'Date'},{k:'parameter',l:'Parameter'},{k:'score',l:'Score',r:v=>h('span',{style:{fontWeight:700,color:sc(v)}},v+'/10')},{k:'remarks',l:'Remarks'},{k:'checkedBy',l:'Checked By'}];
-  return h(KCWrap,{num:'4',title:'Showroom Upkeep & Maintenance Score',badge:`Overall: ${avg}/10`,canEdit,onAdd:ks.openAdd},
+  const fields4=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'parameter',l:'Parameter',type:'select',opts:PARAMS_SW,req:true},
+    {n:'score',l:'Score (1–10)',type:'number',min:1,max:10,req:true},{n:'remarks',l:'Remarks',ph:'Brief notes'},
+    {n:'checkedBy',l:'Checked By',ph:'Manager name'}
+  ];
+  const xform4=r=>({...r,score:parseInt(r.score||0)});
+  return h(KCWrap,{num:'4',title:'Showroom Upkeep & Maintenance Score',badge:`Overall: ${avg}/10`,canEdit,onAdd:ks.openAdd,importFields:fields4,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('showroom',xform4(r))))},
     h('div',{className:'sg sg3',style:{marginBottom:11}},radarData.map(p=>h('div',{key:p.p,className:'sbox',style:{display:'flex',alignItems:'center',gap:8,textAlign:'left'}},
       h('div',{style:{width:34,height:34,borderRadius:8,display:'flex',alignItems:'center',justifyContent:'center',fontWeight:700,fontSize:13,background:`${sc(p.s)}18`,color:sc(p.s),flexShrink:0}},p.s),
       h('div',{style:{flex:1}},
@@ -1069,7 +1231,12 @@ function KPI5({data,add,upd,del,canEdit,showToast}){
   const compliance=data.length?Math.round(onTime/data.length*100):0;
   const byType=['Daily Report','Weekly MIS','Monthly Report'].map(t=>{const it=data.filter(r=>r.reportType===t);const ot=it.filter(r=>r.status==='On Time').length;return{label:t.split(' ')[0],total:it.length,onTime:ot,rate:it.length?Math.round(ot/it.length*100):0};});
   const cols=[{k:'reportType',l:'Report Type'},{k:'dueDate',l:'Due Date'},{k:'submissionDate',l:'Submitted'},{k:'status',l:'Status',r:v=>h(Bdg,{v})},{k:'submittedBy',l:'Submitted By'}];
-  return h(KCWrap,{num:'5',title:'Data Management & MIS Circulation Hygiene',badge:`${compliance}% On-Time Compliance`,canEdit,onAdd:ks.openAdd},
+  const fields5=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'reportType',l:'Report Type',type:'select',opts:['Daily Report','Weekly MIS','Monthly Report'],req:true},
+    {n:'dueDate',l:'Due Date',type:'date'},{n:'submissionDate',l:'Submission Date',type:'date'},
+    {n:'status',l:'Status',type:'select',opts:['On Time','Late','Missing']},{n:'submittedBy',l:'Submitted By',ph:'Name'}
+  ];
+  return h(KCWrap,{num:'5',title:'Data Management & MIS Circulation Hygiene',badge:`${compliance}% On-Time Compliance`,canEdit,onAdd:ks.openAdd,importFields:fields5,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('datamgmt',r)))},
     h('div',{className:'sg sg3',style:{marginBottom:11}},byType.map(t=>h('div',{key:t.label,className:'sbox'},
       h(Gauge,{pct:t.rate,size:80}),
       h('div',{className:'slbl',style:{marginTop:5}},t.label),
@@ -1097,7 +1264,13 @@ function KPI6({data,add,upd,del,canEdit,showToast}){
   const spData=SPS.map(sp=>{const it=data.filter(s=>s.salesperson===sp);const avg=it.length?Math.round(it.reduce((a,s)=>a+s.assessmentScore,0)/it.length):0;return{label:sp.split(' ')[0],avg};});
   const sc=v=>v>=80?'#4ADE80':v>=60?'#FFD700':'#F87171';
   const cols=[{k:'date',l:'Date'},{k:'salesperson',l:'Salesperson'},{k:'trainingTopic',l:'Topic'},{k:'assessmentScore',l:'Score',r:v=>h('span',{style:{fontWeight:700,color:sc(v)}},v+'%')},{k:'certification',l:'Certification',r:v=>h(Bdg,{v:v||'Pending'})},{k:'nextTrainingDue',l:'Next Due'}];
-  return h(KCWrap,{num:'6',title:'Presentation Skills & Product Knowledge',badge:`${data.length} Sessions`,canEdit,onAdd:ks.openAdd},
+  const fields6=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'salesperson',l:'Salesperson',type:'select',opts:SPS,req:true},
+    {n:'trainingTopic',l:'Training Topic',ph:'e.g. Solar Control Glass'},{n:'assessmentScore',l:'Score (%)',type:'number',min:0,max:100},
+    {n:'certification',l:'Certification',type:'select',opts:['Completed','In Progress','Not Started']},{n:'nextTrainingDue',l:'Next Training Due',type:'date'}
+  ];
+  const xform6=r=>({...r,assessmentScore:parseInt(r.assessmentScore||0)});
+  return h(KCWrap,{num:'6',title:'Presentation Skills & Product Knowledge',badge:`${data.length} Sessions`,canEdit,onAdd:ks.openAdd,importFields:fields6,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('skills',xform6(r))))},
     h('div',{className:'cbox',style:{marginBottom:11}},h('div',{className:'clbl'},'ASSESSMENT SCORE BY SALESPERSON (Target: 80%)'),
       h(BarChart,{data:spData,keys:['avg'],barColors:spData.map(s=>sc(s.avg)),refLine:80,labels:spData.map(s=>s.label),height:165})
     ),
@@ -1130,7 +1303,14 @@ function KPI7({data,add,upd,del,canEdit,showToast}){
   const radarData=paramKeys.map((k,i)=>{const it=data.filter(f=>f.parameters&&f.parameters[k]);const a=it.length?it.reduce((x,f)=>x+f.parameters[k],0)/it.length:0;return{p:paramLabels[i],s:parseFloat(a.toFixed(1)),fm:5};});
   const npsC=nps>=70?'#4ADE80':nps>=50?'#FFD700':'#F87171';
   const cols=[{k:'date',l:'Date'},{k:'name',l:'Architect'},{k:'firmName',l:'Firm'},{k:'rating',l:'Rating',r:v=>h(Stars,{v})},{k:'feedbackText',l:'Feedback',r:v=>h('span',{style:{fontSize:9,color:'var(--fg-5)',maxWidth:160,display:'inline-block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},v)},{k:'category',l:'Sentiment',r:v=>h(Bdg,{v})},{k:'salesperson',l:'Salesperson'}];
-  return h(KCWrap,{num:'7',title:'Architect Footfall Feedback & NPS',badge:`NPS: ${nps} · ★ ${avgR}/5 Avg`,canEdit,onAdd:ks.openAdd},
+  const fields7=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'name',l:'Architect Name',req:true},
+    {n:'firmName',l:'Firm Name',ph:'Architecture firm'},{n:'rating',l:'Rating (1–5)',type:'number',min:1,max:5},
+    {n:'feedbackText',l:'Feedback Text',ph:'Enter feedback...',full:true},
+    {n:'category',l:'Sentiment',type:'select',opts:['Positive','Neutral','Negative']},{n:'salesperson',l:'Salesperson',type:'select',opts:SPS}
+  ];
+  const xform7=r=>{const rt=parseInt(r.rating||3);return{...r,rating:rt,type:'architect',parameters:{productKnowledge:rt,presentation:rt,hospitality:rt,overallExperience:rt}};};
+  return h(KCWrap,{num:'7',title:'Architect Footfall Feedback & NPS',badge:`NPS: ${nps} · ★ ${avgR}/5 Avg`,canEdit,onAdd:ks.openAdd,importFields:fields7,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('archFb',xform7(r))))},
     h('div',{className:'cr cr2',style:{marginBottom:11}},
       h('div',{className:'cbox',style:{display:'flex',alignItems:'center',gap:16}},
         h('div',{style:{textAlign:'center',flexShrink:0}},
@@ -1171,7 +1351,14 @@ function KPI8({data,add,upd,del,canEdit,showToast}){
   const catData=Object.values(catMap).map((c,i)=>({label:c.cat.split(' ')[0],budget:c.bud,actual:c.act,fill:ECOLS[i%5]}));
   const totalB=catData.reduce((a,c)=>a+c.budget,0),totalA=catData.reduce((a,c)=>a+c.actual,0);
   const cols=[{k:'date',l:'Date'},{k:'category',l:'Category'},{k:'description',l:'Description'},{k:'budgetAmount',l:'Budget',r:v=>fmtM(v)},{k:'actualAmount',l:'Actual',r:v=>fmtM(v)},{k:'variance',l:'Variance',r:v=>h('span',{style:{color:v>=0?'#4ADE80':'#F87171',fontWeight:600}},(v>=0?'+':'')+fmtM(v))},{k:'approvedBy',l:'Approved By'}];
-  return h(KCWrap,{num:'8',title:'Showroom Expense Management Score',badge:`${fmtM(totalA)} Spent / ${fmtM(totalB)} Budget`,canEdit,onAdd:ks.openAdd},
+  const fields8=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'category',l:'Category',type:'select',opts:EXP_CATS,req:true},
+    {n:'description',l:'Description',ph:'Brief description',full:true},
+    {n:'budgetAmount',l:'Budget Amount (₹)',type:'number',req:true},{n:'actualAmount',l:'Actual Amount (₹)',type:'number',req:true},
+    {n:'approvedBy',l:'Approved By',ph:'Name'}
+  ];
+  const xform8=r=>{const b=parseFloat(r.budgetAmount||0),ac=parseFloat(r.actualAmount||0);return{...r,budgetAmount:b,actualAmount:ac,variance:b-ac};};
+  return h(KCWrap,{num:'8',title:'Showroom Expense Management Score',badge:`${fmtM(totalA)} Spent / ${fmtM(totalB)} Budget`,canEdit,onAdd:ks.openAdd,importFields:fields8,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('expenses',xform8(r))))},
     h('div',{className:'cr cr2'},
       h('div',{className:'cbox'},h('div',{className:'clbl'},'BUDGET UTILIZATION (DONUT)'),
         h(PieChart,{data:catData.map(c=>({name:c.label,v:c.actual,fill:c.fill})),inner:.5,height:170})
@@ -1203,7 +1390,13 @@ function KPI9({data,add,upd,del,canEdit,showToast}){
   const pData=Object.values(pMap).map(p=>({label:p.p.split(' ').slice(0,2).join(' '),pct:Math.round(p.sc/p.mx*100)}));
   const sc=v=>v>=80?'#4ADE80':v>=60?'#FFD700':'#F87171';
   const cols=[{k:'date',l:'Audit Date'},{k:'auditorName',l:'Auditor'},{k:'parameter',l:'Parameter'},{k:'score',l:'Score',r:(v,r)=>h('span',{style:{fontWeight:700,color:sc(Math.round(v/r.maxScore*100))}},v+'/'+r.maxScore)},{k:'findings',l:'Findings'},{k:'actionTaken',l:'Action Taken'}];
-  return h(KCWrap,{num:'9',title:'Audit Score of Experience Center',badge:`Overall: ${overall}%`,canEdit,onAdd:ks.openAdd},
+  const fields9=[
+    {n:'date',l:'Audit Date',type:'date',req:true},{n:'auditorName',l:'Auditor Name',req:true},
+    {n:'parameter',l:'Parameter',type:'select',opts:PARAMS_AU},{n:'score',l:'Score (0–20)',type:'number',min:0,max:20},
+    {n:'findings',l:'Findings',ph:'Key observations',full:true},{n:'actionTaken',l:'Action Taken',ph:'Steps initiated',full:true}
+  ];
+  const xform9=r=>({...r,score:parseInt(r.score||0),maxScore:20});
+  return h(KCWrap,{num:'9',title:'Audit Score of Experience Center',badge:`Overall: ${overall}%`,canEdit,onAdd:ks.openAdd,importFields:fields9,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('audits',xform9(r))))},
     h('div',{className:'cr cr2'},
       h('div',{className:'cbox',style:{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:8}},
         h('div',{className:'clbl',style:{alignSelf:'flex-start'}},'OVERALL AUDIT SCORE'),
@@ -1306,7 +1499,13 @@ function KPI11({data,add,upd,del,canEdit,showToast}){
   const paramLabels=['Display','Staff','Response','Solution','Overall'];
   const paramData=paramKeys.map((k,i)=>{const it=data.filter(f=>f.parameters&&f.parameters[k]);const a=it.length?it.reduce((x,f)=>x+f.parameters[k],0)/it.length:0;return{label:paramLabels[i],avg:parseFloat(a.toFixed(1))};});
   const cols=[{k:'date',l:'Date'},{k:'name',l:'Customer'},{k:'rating',l:'Rating',r:v=>h(Stars,{v})},{k:'feedbackText',l:'Feedback',r:v=>h('span',{style:{fontSize:9,color:'var(--fg-5)',maxWidth:170,display:'inline-block',overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},v)},{k:'staffAttended',l:'Staff'}];
-  return h(KCWrap,{num:'11',title:'Customer Footfall Feedback & CSAT',badge:`★ ${avgR}/5 CSAT · ${data.length} Responses`,canEdit,onAdd:ks.openAdd},
+  const fields11=[
+    {n:'date',l:'Date',type:'date',req:true},{n:'name',l:'Customer Name',ph:'Optional'},
+    {n:'contact',l:'Contact',ph:'+91 ...'},{n:'rating',l:'Rating (1–5)',type:'number',min:1,max:5,req:true},
+    {n:'feedbackText',l:'Feedback Text',ph:'Write feedback...',full:true},{n:'staffAttended',l:'Staff Attended',type:'select',opts:SPS}
+  ];
+  const xform11=r=>{const rt=parseInt(r.rating||3);return{...r,rating:rt,type:'customer',parameters:{productDisplay:rt,staffBehavior:rt,responseTime:rt,solutionProvided:rt,overallExperience:rt}};};
+  return h(KCWrap,{num:'11',title:'Customer Footfall Feedback & CSAT',badge:`★ ${avgR}/5 CSAT · ${data.length} Responses`,canEdit,onAdd:ks.openAdd,importFields:fields11,showToast,onImportRows:rows=>Promise.all(rows.map(r=>add('custFb',xform11(r))))},
     h('div',{className:'cr cr2'},
       h('div',{className:'cbox'},
         h('div',{className:'clbl'},'STAR RATING DISTRIBUTION'),
@@ -1782,6 +1981,28 @@ function Settings({ecList, onChanged, showToast}){
     }catch(e){ showToast('❌ Failed to remove module: '+e.message); }
   };
 
+  // ── Consolidated data export ────────────────────────────
+  const[exporting,setExporting]=useState(false);
+  const[exportEc,setExportEc]=useState('combined');
+
+  const exportDataset=async(colName,label)=>{
+    setExporting(true);
+    try{
+      const { db, collection, query, where, getDocs } = window._fb;
+      const ecIds = exportEc==='combined' ? ecList.map(e=>e.id) : [exportEc];
+      if(!ecIds.length){ showToast('❌ No Experience Centre to export.'); setExporting(false); return; }
+      const snap = await getDocs(query(collection(db,colName), where('ecId','in',ecIds.slice(0,30))));
+      const rows=[]; snap.forEach(d=>rows.push({id:d.id, ...d.data()}));
+      const flat = colName==='ec_sales_plans'
+        ? rows.flatMap(p=>(p.lines||[]).map(l=>({ecId:p.ecId, salespersonName:p.salespersonName, salespersonId:p.salespersonId, ...l})))
+        : rows;
+      if(!flat.length){ showToast('No '+label+' records for this selection.'); setExporting(false); return; }
+      downloadCsv(`${label}-${exportEc}.csv`, objectsToCsv(flat));
+      showToast(`✅ Exported ${flat.length} ${label} record(s).`);
+    }catch(e){ showToast('❌ Export failed: '+e.message); }
+    setExporting(false);
+  };
+
   return h('div',null,
     h('div',{className:'kc'},
       h('div',{className:'kc-hdr'},
@@ -1873,6 +2094,28 @@ function Settings({ecList, onChanged, showToast}){
           h('button',{className:'act-btn act-del',onClick:()=>deleteKpiDef(def.id)},'🗑')
         )),
         !kpiDefs.length && !kpiAdding && h('div',{className:'empty'},'No custom KPI modules yet.')
+      )
+    ),
+
+    h('div',{className:'kc'},
+      h('div',{className:'kc-hdr'},
+        h('div',{className:'kc-title'},h('p',null,'Export Data'),h('span',null,'CSV downloads'))
+      ),
+      h('div',{className:'kc-body'},
+        h('div',{className:'mfield',style:{maxWidth:280,marginBottom:12}},
+          h('label',null,'Experience Centre'),
+          h('select',{value:exportEc,onChange:e=>setExportEc(e.target.value)},
+            h('option',{value:'combined'},'Combined (All Centres)'),
+            ecList.map(ec=>h('option',{key:ec.id,value:ec.id},ec.name))
+          )
+        ),
+        h('div',{style:{display:'flex',flexWrap:'wrap',gap:8}},
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_leads','leads')},'⬇ Leads (Sheet)'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_visits','visits')},'⬇ Visits (Sheet)'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_kpi_data','manual-kpi-data')},'⬇ Manual KPI Data (4-11)'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_sales_plans','sales-plans')},'⬇ Sales Plans'),
+          h('button',{className:'print-btn',disabled:exporting,onClick:()=>exportDataset('ec_custom_kpi_data','custom-kpi-data')},'⬇ Custom KPI Data')
+        )
       )
     )
   );
@@ -1988,7 +2231,10 @@ function App() {
   const loadEcList = useCallback(async (cfg) => {
     const centres = cfg.role === 'admin' ? await loadAllExperienceCentres() : await loadExperienceCentres(cfg.ecs);
     setEcList(centres);
-    setCurrentEc(prev => (prev && centres.some(c=>c.id===prev)) ? prev : (centres[0]?.id || null));
+    // Admin lands on Combined View by default (a manager only ever has one
+    // centre in practice, so 'combined' vs a single id is moot for them).
+    const fallback = cfg.role === 'admin' && centres.length > 1 ? 'combined' : (centres[0]?.id || null);
+    setCurrentEc(prev => (prev && (prev==='combined' || centres.some(c=>c.id===prev))) ? prev : fallback);
   }, []);
 
   // ── Firebase Auth listener ────────────────────────────────
@@ -2073,11 +2319,14 @@ function App() {
     rawKpi.filter(r => r.kpiType === type), [rawKpi]);
 
   // ── Date filter ──────────────────────────────────────────
+  const[customRange, setCustomRange] = useState({s:'',e:''});
+  const[showCustomPicker, setShowCustomPicker] = useState(false);
+
   const fdate = useCallback((items, field='date') => {
-    const r = DR[selDate];
+    const r = selDate==='Custom' ? (customRange.s && customRange.e ? customRange : null) : DR[selDate];
     if(!r) return items;
     return items.filter(i => (i[field]||'') >= r.s && (i[field]||'') <= r.e);
-  }, [selDate]);
+  }, [selDate, customRange]);
 
   const filteredLeads  = useMemo(()=>fdate(rawLeads,'dateKey'),  [rawLeads, fdate]);
   const filteredVisits = useMemo(()=>fdate(rawVisits,'dateKey'), [rawVisits, fdate]);
@@ -2145,9 +2394,10 @@ function App() {
   }
 
   if(screen === 'login') {
-    return h(Login,{
-      onLogin: () => { /* onAuthStateChanged drives the rest */ }
-    });
+    return h(React.Fragment,null,
+      h(InstallBanner,null),
+      h(Login,{ onLogin: () => { /* onAuthStateChanged drives the rest */ } })
+    );
   }
 
   if(screen === 'denied') {
@@ -2243,6 +2493,7 @@ function App() {
   };
 
   return h('div',{className:'app'},
+    h(InstallBanner,null),
     toast && h(Toast,{msg:toast,onDone:()=>setToast(null)}),
 
     // ── Sidebar ──────────────────────────────────────────
@@ -2284,9 +2535,18 @@ function App() {
           h('span',null, ecLabel+' · AIS Windows Ltd')
         ),
         h('div',{className:'hdr-sep'}),
-        page!=='settings'&&page!=='report'&&h('div',{className:'date-strip'},
-          Object.keys(DR).map(d=>
-            h('button',{key:d,className:'dp'+(selDate===d?' act':''),onClick:()=>setSelDate(d)},d)
+        h(LiveClock,null),
+        page!=='settings'&&page!=='report'&&h('div',{style:{position:'relative'}},
+          h('div',{className:'date-strip'},
+            Object.keys(DR).map(d=>
+              h('button',{key:d,className:'dp'+(selDate===d?' act':''),onClick:()=>{setSelDate(d);setShowCustomPicker(false);}},d)
+            ),
+            h('button',{className:'dp'+(selDate==='Custom'?' act':''),onClick:()=>setShowCustomPicker(s=>!s)},'📅 Custom'+(selDate==='Custom'&&customRange.s?` (${customRange.s}→${customRange.e})`:''))
+          ),
+          showCustomPicker && h('div',{style:{position:'absolute',top:'110%',right:0,zIndex:50,padding:12,borderRadius:10,background:'var(--surface)',border:'1px solid var(--fg-1)',boxShadow:'0 12px 32px rgba(0,0,0,.35)',display:'flex',gap:8,alignItems:'flex-end'}},
+            h('div',{className:'mfield'},h('label',null,'FROM'),h('input',{type:'date',value:customRange.s,onChange:e=>setCustomRange(r=>({...r,s:e.target.value})),style:{padding:'6px 8px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}})),
+            h('div',{className:'mfield'},h('label',null,'TO'),h('input',{type:'date',value:customRange.e,onChange:e=>setCustomRange(r=>({...r,e:e.target.value})),style:{padding:'6px 8px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}})),
+            h('button',{className:'btn-s',style:{padding:'6px 12px'},disabled:!customRange.s||!customRange.e,onClick:()=>{setSelDate('Custom');setShowCustomPicker(false);}},'Apply')
           )
         ),
         h('button',{className:'print-btn',onClick:()=>window.location.reload()},'🔄 Refresh'),
