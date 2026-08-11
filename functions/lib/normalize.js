@@ -1,5 +1,28 @@
 const crypto = require('crypto');
 
+// The sheet mixes date formats across columns: "26 Aug 2020 00:00:00"
+// (Create Date & Time), "10-Sep-2020" (Date first Quoted/Won/Lost), "01 Apr
+// 22" (Visit Date, 2-digit year). Normalizes all of them to a sortable
+// YYYY-MM-DD key so the dashboard's date-range filter (which does plain
+// string comparison) works correctly. Returns '' if unparseable — the row is
+// kept either way, it just won't match a date-range filter, rather than
+// crashing or silently mis-sorting.
+const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+function toDateKey(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const m = s.match(/^(\d{1,2})[\s-]([A-Za-z]{3,})[\s-](\d{2,4})/);
+  if (m) {
+    const mon = MONTHS[m[2].slice(0, 3).toLowerCase()];
+    if (!mon) return '';
+    let year = m[3];
+    if (year.length === 2) year = (parseInt(year, 10) < 70 ? '20' : '19') + year;
+    return `${year}-${String(mon).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  }
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return iso ? `${iso[1]}-${iso[2]}-${iso[3]}` : '';
+}
+
 function normKey(s) {
   return String(s || '')
     .toLowerCase()
@@ -119,6 +142,7 @@ function normalizeLeadRecord(record, header, ecId) {
   const base = {
     ecId,
     createDateTime: get(record, 'createDateTime'),
+    dateKey: toDateKey(get(record, 'createDateTime')),
     name: get(record, 'name'),
     firmName: get(record, 'firmName'),
     customerType: get(record, 'customerType'),
@@ -155,6 +179,7 @@ function normalizeVisitRecord(record, header, ecId) {
   const base = {
     ecId,
     sNo: get(record, 'sNo'),
+    dateKey: toDateKey(get(record, 'visitDate')),
     salesPerson: get(record, 'salesPerson'),
     territory: territory.value,
     territoryScheme: territory.scheme,
