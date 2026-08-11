@@ -795,6 +795,20 @@ function subscribeCustomKpiData(ecIds, onData) {
   }, err => { console.error('Firestore custom KPI data error:', err); onData([]); });
 }
 
+// Sync status for the centre(s) currently in view — surfaced to every role,
+// not just admin-in-Settings, so a manager can tell if their data might be
+// stale before trusting a number.
+function subscribeSyncStatus(ecIds, onData) {
+  const { db, doc, onSnapshot } = window._fb;
+  const unsubs = ecIds.map(ecId => {
+    const ref = doc(db, 'ec_sync_status', ecId);
+    return onSnapshot(ref, snap => {
+      onData(prev => ({ ...prev, [ecId]: snap.exists() ? snap.data() : null }));
+    }, err => console.error('sync status watch:', err));
+  });
+  return () => unsubs.forEach(u => u());
+}
+
 async function fsAdd(colName, data) {
   const { db, collection, addDoc, serverTimestamp } = window._fb;
   return addDoc(collection(db, colName), {
@@ -846,6 +860,61 @@ function LiveClock(){
   return h('div',{style:{display:'flex',flexDirection:'column',alignItems:'flex-end',lineHeight:1.25,marginRight:4}},
     h('span',{style:{fontSize:11,fontWeight:700,fontFamily:'Rajdhani,sans-serif',color:'#00B4D8'}},time),
     h('span',{style:{fontSize:8,color:'var(--fg-4)'}},date)
+  );
+}
+
+// Worst-case sync freshness across the centre(s) in view — visible to every
+// role (previously only visible to admin, inside Settings), so a manager
+// can tell if the numbers they're looking at might be stale before
+// trusting them.
+function summarizeSyncStatus(syncStatus, ecIds){
+  if(!ecIds.length) return null;
+  const docs = ecIds.map(id=>syncStatus[id]).filter(d=>d!==undefined);
+  if(docs.length < ecIds.length) return { level:'pending', label:'Loading sync status…' };
+  const real = docs.filter(Boolean);
+  if(!real.length) return { level:'none', label:'Not yet synced' };
+  if(real.some(d=>d.status==='error')) return { level:'error', label:'Sync issue — check Settings' };
+  const oldestMs = Math.min(...real.map(d=>{
+    const t = d.lastSyncedAt;
+    return t ? (t.seconds ? t.seconds*1000 : new Date(t).getTime()) : 0;
+  }));
+  if(!oldestMs) return { level:'none', label:'Not yet synced' };
+  const hrs = (Date.now()-oldestMs)/3600000;
+  const label = hrs<1 ? 'Synced <1h ago' : `Synced ${Math.round(hrs)}h ago`;
+  return { level: hrs<3?'ok':hrs<12?'stale':'verystale', label };
+}
+function SyncStatusPill({syncStatus, ecIds}){
+  const s = summarizeSyncStatus(syncStatus, ecIds);
+  if(!s) return null;
+  const dot = {ok:'#4ADE80',stale:'#FFD700',verystale:'#F87171',error:'#F87171',none:'var(--fg-4)',pending:'var(--fg-3)'}[s.level];
+  return h('div',{title:'Google Sheet data freshness',style:{display:'flex',alignItems:'center',gap:5,fontSize:9,color:'var(--fg-5)',padding:'5px 9px',borderRadius:8,background:'var(--fg-05)',border:'1px solid var(--fg-07)',whiteSpace:'nowrap'}},
+    h('span',{style:{width:6,height:6,borderRadius:'50%',background:dot,flexShrink:0}}),
+    s.label
+  );
+}
+
+// Surfaces rows the sync adapter flagged (unrecognized territory/stage
+// codes) — computed server-side on every sync but never shown anywhere
+// until now, so a bad code in the sheet was invisible unless someone dug
+// into Firestore directly.
+function DataQualityPanel({leads, visits}){
+  const flaggedLeads = leads.filter(l=>l.territoryFlagged||l.stageFlagged);
+  const flaggedVisits = visits.filter(v=>v.territoryFlagged);
+  const total = flaggedLeads.length + flaggedVisits.length;
+  if(!total) return null;
+  const terrCounts = {};
+  [...flaggedLeads, ...flaggedVisits].forEach(r=>{ if(r.territoryFlagged) terrCounts[r.territory]=(terrCounts[r.territory]||0)+1; });
+  const stageCounts = {};
+  flaggedLeads.forEach(r=>{ if(r.stageFlagged) stageCounts[r.stage]=(stageCounts[r.stage]||0)+1; });
+  return h('div',{style:{padding:'10px 14px',marginBottom:12,borderRadius:10,background:'rgba(248,113,113,.07)',border:'1px solid rgba(248,113,113,.2)'}},
+    h('div',{style:{display:'flex',alignItems:'center',gap:7,marginBottom:6}},
+      h('span',{style:{fontSize:13}},'⚠️'),
+      h('span',{style:{fontSize:10.5,fontWeight:600,color:'#F87171'}},`${total} record(s) in the sheet need review — unrecognized values, not dropped`)
+    ),
+    h('div',{style:{fontSize:9,color:'var(--fg-6)',display:'flex',gap:16,flexWrap:'wrap'}},
+      Object.keys(terrCounts).length>0 && h('span',null,'Territory: ', Object.entries(terrCounts).map(([k,v])=>`${k||'(blank)'} (${v})`).join(', ')),
+      Object.keys(stageCounts).length>0 && h('span',null,'Stage: ', Object.entries(stageCounts).map(([k,v])=>`${k||'(blank)'} (${v})`).join(', '))
+    )
   );
 }
 
@@ -2209,6 +2278,7 @@ function App() {
   const[rawVisits,setRawVisits]= useState([]);
   const[customKpiDefs,setCustomKpiDefs]= useState([]);
   const[rawCustomKpiData,setRawCustomKpiData]= useState([]);
+  const[syncStatus,setSyncStatus]= useState({}); // ecId -> ec_sync_status doc | null
   const[loadingData,setLoadingData]= useState(false);
 
   // ── UI state ─────────────────────────────────────────────
@@ -2300,6 +2370,15 @@ function App() {
     const unsubLeads  = subscribeLeads(ecIds, setRawLeads);
     const unsubVisits = subscribeVisits(ecIds, setRawVisits);
     return () => { unsubLeads(); unsubVisits(); };
+  }, [currentEc, ecList]);
+
+  // ── Sync status (visible to every role) ───────────────────
+  useEffect(() => {
+    if(!currentEc) { setSyncStatus({}); return; }
+    const ecIds = currentEc === 'combined' ? ecList.map(e=>e.id) : [currentEc];
+    if(!ecIds.length) return;
+    setSyncStatus({});
+    return subscribeSyncStatus(ecIds, setSyncStatus);
   }, [currentEc, ecList]);
 
   // ── Custom KPI modules (definitions are global; data is per-EC) ──
@@ -2413,6 +2492,7 @@ function App() {
   const isAdmin = userConfig?.role === 'admin';
   const canEdit = !!fbUser;
   const resolvedEcId = currentEc === 'combined' ? ecList[0]?.id : currentEc;
+  const activeEcIds = currentEc === 'combined' ? ecList.map(e=>e.id) : (currentEc ? [currentEc] : []);
   const customNavItems = customKpiDefs.map(def => ({ id:'custom_'+def.id, ico:def.icon||'✨', lbl:def.title, sub:'Custom' }));
   // Custom modules slot in right after the fixed KPI 1-11 (before
   // Analytics/Report/Settings), same conceptual tier as the other KPIs.
@@ -2476,6 +2556,7 @@ function App() {
       currentEc==='combined'&&h('div',{style:{padding:'10px 14px',marginBottom:12,borderRadius:10,background:'rgba(255,215,0,.08)',border:'1px solid rgba(255,215,0,.2)',fontSize:10,color:'rgba(255,215,0,.8)'}},
         '📊 Combined View — showing aggregated data from '+ecList.map(e=>e.name).join(' + ')
       ),
+      h(DataQualityPanel,{leads:rawLeads, visits:rawVisits}),
       h(Analytics,{allData}),
       h(KPI1,{leads:filteredLeads}),
       h(KPI2,{visits:filteredVisits}),
@@ -2535,6 +2616,7 @@ function App() {
           h('span',null, ecLabel+' · AIS Windows Ltd')
         ),
         h('div',{className:'hdr-sep'}),
+        page!=='settings'&&page!=='report'&&h(SyncStatusPill,{syncStatus,ecIds:activeEcIds}),
         h(LiveClock,null),
         page!=='settings'&&page!=='report'&&h('div',{style:{position:'relative'}},
           h('div',{className:'date-strip'},
