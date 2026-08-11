@@ -248,19 +248,27 @@ import {
   doc, getDoc, onSnapshot, getDocs, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {
-  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
+  GoogleAuthProvider, signInWithPopup
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   getFunctions, httpsCallable
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
+// EC-KPI Dashboard runs as a separate app inside the aispartnerconnect
+// Firebase project (own collections, own Cloud Functions codebase "eckpi",
+// own web app registration) — moved here from the standalone
+// ais-showroom-dashboard project because Cloud Functions require the Blaze
+// plan and aispartnerconnect already has it. ais-showroom-dashboard held
+// no real data (confirmed: auto-generated mock data only), so nothing was
+// migrated — this is a fresh start, not a migration.
 const firebaseConfig = {
-  apiKey: "AIzaSyDav3rI7fTr8KrXYxvnz5LB82CgjRq4v20",
-  authDomain: "ais-showroom-dashboard.firebaseapp.com",
-  projectId: "ais-showroom-dashboard",
-  storageBucket: "ais-showroom-dashboard.firebasestorage.app",
-  messagingSenderId: "175667492150",
-  appId: "1:175667492150:web:cb124eb267b4689e6a2f97"
+  apiKey: "AIzaSyC5CixFOa1rrCCbSEBGDagW4mC3isjyrX0",
+  authDomain: "aispartnerconnect.firebaseapp.com",
+  projectId: "aispartnerconnect",
+  storageBucket: "aispartnerconnect.firebasestorage.app",
+  messagingSenderId: "701648096845",
+  appId: "1:701648096845:web:352611ca29dcf53c7fd604"
 };
 
 const _app  = initializeApp(firebaseConfig);
@@ -273,13 +281,14 @@ window._fb = {
   collection, addDoc, updateDoc, deleteDoc, setDoc,
   doc, getDoc, onSnapshot, getDocs, query, where, serverTimestamp,
   signInWithEmailAndPassword, onAuthStateChanged, signOut,
+  signInWithGoogle: () => signInWithPopup(_auth, new GoogleAuthProvider()),
   callBootstrapLegacyUser: () => httpsCallable(_fns, 'bootstrapLegacyUser')(),
   callBootstrapInitialCentres: () => httpsCallable(_fns, 'bootstrapInitialCentres')(),
   callSyncExperienceCentreSheet: (ecId) => httpsCallable(_fns, 'syncExperienceCentreSheet')({ ecId }),
 };
 window._fbReady = true;
 window.dispatchEvent(new Event('fbReady'));
-console.log('[Firebase] ais-showroom-dashboard ready');
+console.log('[Firebase] aispartnerconnect (EC-KPI Dashboard app) ready');
 
 </script>
 
@@ -1337,6 +1346,17 @@ function Login({onLogin}) {
 
   const handleOtp=(v,i)=>{const n=[...otp];n[i]=v.slice(-1);setOtp(n);if(v&&i<5)document.getElementById('ob'+(i+1))?.focus();};
 
+  const doGoogleLogin = async () => {
+    setErr(''); setLoading(true);
+    try {
+      const cred = await window._fb.signInWithGoogle();
+      onLogin(cred.user);
+    } catch(e) {
+      if(e.code !== 'auth/popup-closed-by-user') setErr(`Google sign-in failed: ${e.message}`);
+    }
+    setLoading(false);
+  };
+
   return h('div',{className:'login-bg'},
     h('div',{className:'l-glow1'}),h('div',{className:'l-glow2'}),h('div',{className:'l-grid'}),
     h('div',{className:'login-card ani-slide'},
@@ -1345,13 +1365,17 @@ function Login({onLogin}) {
         h('h1',null,'AIS ',h('span',{style:{color:'#00B4D8'}},'Windows')),
         h('p',null,'EC-KPI Dashboard')
       ),
+      h('button',{className:'vo-btn',onClick:doGoogleLogin,disabled:loading,style:{borderColor:'rgba(0,180,216,.36)',background:'rgba(0,180,216,.08)'}},
+        h('span',{style:{fontSize:11,fontWeight:600,color:'#00B4D8'}},'🔐  Sign in with Google'),
+        h('span',{style:{color:'#00B4D8',fontSize:15}},'→')
+      ),
       h('div',{className:'ltab-bar'},
         h('button',{className:'ltab'+(tab==='email'?' act':''),onClick:()=>{setTab('email');setErr('');}},'\u2709\ufe0f  Email Login'),
         h('button',{className:'ltab'+(tab==='otp'?' act':''),onClick:()=>{setTab('otp');setErr('');}},'\ud83d\udcf1  OTP Login')
       ),
       err&&h('div',{className:'lerr'},err),
       tab==='email'&&h('div',null,
-        h('div',{className:'demo-tip'},'Authorised users: sanju.gupta · rajath.m · chikimiki.ahmed @aisglass.com'),
+        h('div',{className:'demo-tip'},'Authorised: sanju.gupta / sanjumanager88 (Admin) · rajath.m (BEC) · pooja.chaudhary (DEC)'),
         h('div',{className:'fwrap'},
           h('label',{className:'flbl'},'EMAIL ADDRESS'),
           h('span',{className:'fico'},'\u2709\ufe0f'),
