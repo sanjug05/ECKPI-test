@@ -1474,6 +1474,17 @@ function Settings({ecList, onChanged, showToast}){
     return unsub;
   },[]);
 
+  // One-time seed of Delhi/Bangalore — bootstrapInitialCentres is idempotent
+  // (no-ops if a centre already exists), so it's safe to call opportunistically
+  // whenever Settings loads with an empty list rather than requiring a manual step.
+  useEffect(()=>{
+    if(ecList.length===0){
+      window._fb.callBootstrapInitialCentres()
+        .then(()=>onChanged&&onChanged())
+        .catch(e=>console.warn('[Settings] bootstrapInitialCentres:', e.message));
+    }
+  },[ecList.length]);
+
   const upd=(k,v)=>setForm(f=>({...f,[k]:v}));
 
   const submitAdd=async()=>{
