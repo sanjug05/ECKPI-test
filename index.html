@@ -326,6 +326,27 @@ select option{background:var(--surface);color:var(--text)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
 .sync-dot{width:7px;height:7px;border-radius:50%;background:#4ADE80;display:inline-block;margin-left:6px;animation:pulse 2s infinite}
 
+/* Light theme: solid opaque surfaces instead of low-opacity overlays.
+   The --fg-0X tokens are tuned for DARK — a faint white tint reads as "a
+   slightly lighter card" on a navy page. The same faint tint in navy-on-
+   light reads as washed-out and, combined with backdrop-filter blur,
+   looks like frosted glass rather than a clean card. Fixed with explicit
+   solid backgrounds + real borders for every structural surface, and
+   blur removed where it was the main culprit (login card, header). */
+[data-theme="light"] .login-card{background:#FFFFFF;backdrop-filter:none;border-color:#E4E7EC;box-shadow:0 10px 34px rgba(10,22,40,.09)}
+[data-theme="light"] .hdr{background:#FFFFFF;backdrop-filter:none;border-bottom-color:#E4E7EC}
+[data-theme="light"] .sb{background:#FFFFFF;border-right-color:#E4E7EC}
+[data-theme="light"] .kc,[data-theme="light"] .ov-card,[data-theme="light"] .sbox,[data-theme="light"] .cbox,[data-theme="light"] .sp-row,[data-theme="light"] .atab{background:#FFFFFF;border-color:#E4E7EC}
+[data-theme="light"] .kc-hdr{background:#F7F9FC}
+[data-theme="light"] .date-strip,[data-theme="light"] .hdr-user{background:#F4F6F9;border-color:#E4E7EC}
+[data-theme="light"] .srch,[data-theme="light"] .linput,[data-theme="light"] .mfield input,[data-theme="light"] .mfield select,[data-theme="light"] .obox,[data-theme="light"] .ie-input{background:#F7F8FA;border-color:#D8DCE3}
+[data-theme="light"] .twrap{border-color:#E4E7EC}
+[data-theme="light"] .dt th{background:#F0F4F8}
+[data-theme="light"] .dt tr:hover td{background:#F7F8FA}
+[data-theme="light"] .nav-item:hover{background:#F0F2F6}
+[data-theme="light"] .sb-toggle,[data-theme="light"] .print-btn,[data-theme="light"] .pg,[data-theme="light"] .btn-c{background:#F4F6F9;border-color:#E4E7EC}
+[data-theme="light"] ::-webkit-scrollbar-thumb{background:rgba(0,180,216,.35)}
+
 </style>
 </head>
 <body>
@@ -1687,6 +1708,37 @@ function Settings({ecList, onChanged, showToast}){
     setSyncing(null);
   };
 
+  // ── Edit an existing centre's Google Sheet connection ───
+  const[editingSheet,setEditingSheet]=useState(null); // ec id currently being edited
+  const[sheetForm,setSheetForm]=useState({googleSheetId:'',leadsTab:'',visitsTab:''});
+
+  const startEditSheet=(ec)=>{
+    setSheetForm({
+      googleSheetId: ec.googleSheetId||'',
+      leadsTab: ec.sheetTabs?.leads||'Exp. Centre Footfall Entries',
+      visitsTab: ec.sheetTabs?.visits||'Visitor Plan Sheet',
+    });
+    setEditingSheet(ec.id);
+  };
+
+  const submitSheetEdit=async(ec)=>{
+    try{
+      const ref = window._fb.doc(window._fb.db,'experienceCentres',ec.id);
+      const googleSheetId = sheetForm.googleSheetId.trim();
+      await window._fb.updateDoc(ref, {
+        googleSheetId: googleSheetId || null,
+        sheetTabs: googleSheetId ? { leads: sheetForm.leadsTab.trim(), visits: sheetForm.visitsTab.trim() } : null,
+        // Connecting a sheet on a still-pending centre (e.g. Bangalore once
+        // its sheet exists) is the clear signal it's ready to go live.
+        status: googleSheetId && ec.status==='pending' ? 'active' : ec.status,
+        updatedAt: window._fb.serverTimestamp(),
+      });
+      showToast('✅ Sheet connection updated — Validate & Sync Now to pull it in.');
+      setEditingSheet(null);
+      onChanged&&onChanged();
+    }catch(e){ showToast('❌ Failed to update sheet: '+e.message); }
+  };
+
   // ── Custom KPI Modules ──────────────────────────────────
   const blankField=()=>({name:'',label:'',type:'text',options:''});
   const[kpiDefs,setKpiDefs]=useState([]);
@@ -1758,11 +1810,20 @@ function Settings({ecList, onChanged, showToast}){
               ),
               h('div',{className:'row-act',style:{gap:7}},
                 h('button',{className:'print-btn',disabled:syncing===ec.id,onClick:()=>runSync(ec.id)}, syncing===ec.id?'⏳ Syncing...':'🔄 Validate & Sync Now'),
+                h('button',{className:'print-btn',onClick:()=>editingSheet===ec.id?setEditingSheet(null):startEditSheet(ec)}, editingSheet===ec.id?'Cancel':(ec.googleSheetId?'✏️ Edit Sheet':'🔗 Connect Sheet')),
                 h('button',{className:'print-btn',onClick:()=>toggleStatus(ec)}, ec.status==='active'?'Deactivate':'Activate')
               )
             ),
             h('div',{style:{fontSize:9.5,color:'var(--fg-4)',marginBottom:6}},
               ec.city||'—',' · ',ec.googleSheetId?'Sheet connected':'No sheet connected'
+            ),
+            editingSheet===ec.id && h('div',{style:{padding:'10px 12px',marginBottom:8,borderRadius:8,background:'var(--fg-04)',border:'1px solid var(--fg-08)'}},
+              h('div',{className:'m-body',style:{padding:0,marginBottom:8}},
+                h('div',{className:'mfield full'},h('label',null,'Google Sheet ID'),h('input',{value:sheetForm.googleSheetId,onChange:e=>setSheetForm(f=>({...f,googleSheetId:e.target.value})),placeholder:'from the sheet URL: /d/THIS_PART/edit'})),
+                h('div',{className:'mfield'},h('label',null,'Leads Tab Name'),h('input',{value:sheetForm.leadsTab,onChange:e=>setSheetForm(f=>({...f,leadsTab:e.target.value}))})),
+                h('div',{className:'mfield'},h('label',null,'Visits Tab Name'),h('input',{value:sheetForm.visitsTab,onChange:e=>setSheetForm(f=>({...f,visitsTab:e.target.value}))}))
+              ),
+              h('button',{className:'btn-s',onClick:()=>submitSheetEdit(ec)},'💾 Save Sheet Connection')
             ),
             status && h('div',{style:{fontSize:9,color:'var(--fg-5)'}},
               h('div',null,'Last synced: ', status.lastSyncedAt? new Date(status.lastSyncedAt.seconds?status.lastSyncedAt.seconds*1000:status.lastSyncedAt).toLocaleString() : '—'),
