@@ -7,50 +7,495 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function myUser() {
+    // Every write-capable rule in this file uses isAdmin() specifically
+    // (never the claims-based hasAdminClaim() below, which is read-only) —
+    // confirmed by grep across the whole file. So requiring role != 'viewer'
+    // here, once, locks every existing admin write surface (task/lead/
+    // showroom/staff create, showroom/config update, etc.) out for a
+    // read-only organization viewer without touching any of those rules
+    // individually. A missing role field (pre-existing admin docs) reads as
+    // null, which != 'viewer' — so this is safe for every admin doc that
+    // predates the viewer role.
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role != 'viewer';
+    }
+
+    function isOwner(partnerId) {
+      return isSignedIn() && request.auth.uid == partnerId;
+    }
+
+    function staffAuthDoc() {
+      return get(/databases/$(database)/documents/staffAuth/$(request.auth.uid)).data;
+    }
+
+    function isStaffOfPartner(partnerId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/staffAuth/$(request.auth.uid)) &&
+        staffAuthDoc().partnerId == partnerId;
+    }
+
+    // Single-document get() by a known showroomId (never a list/query), so
+    // this is safe from the collection-query 20-get()-budget class of bug
+    // documented above — it only ever evaluates against the one doc a
+    // get()-by-id request names, not a candidate set. Lets a staff member
+    // read their own showroom (for its zone, e.g. to filter "What's New"
+    // announcements) without granting them the partner's full showroom list.
+    function isStaffOfShowroom(showroomId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/staffAuth/$(request.auth.uid)) &&
+        staffAuthDoc().showroomId == showroomId;
+    }
+
+    // Auth custom claims (set by consumeInvite/refreshStaffClaims) mirror
+    // staffAuth/{uid} but cost zero get() calls, since they're embedded
+    // in the ID token instead of requiring a cross-document read.
+    // Firestore caps list/query rule evaluation at 20 get()/exists()
+    // calls total — isStaffOfPartner()/staffAuthDoc() each cost one, so
+    // a `where(...)` list evaluated per-candidate-document silently hits
+    // that ceiling once a staff member has more than ~10 tasks/leads.
+    // These are a fast path checked first; the get()-based functions
+    // above remain as a fallback for anyone whose token predates the
+    // claim (they'll self-heal the next time the client force-refreshes
+    // its ID token).
+    function hasPartnerClaim(partnerId) {
+      return isSignedIn() && request.auth.token.partnerId == partnerId;
+    }
+
+    // Confirmed root cause of the tasks/leads list-query permission bug:
+    // Firestore counts get()/exists() calls against its 20-call-per-
+    // request budget even when an earlier, cheaper OR-clause (a custom
+    // claim) already granted access — it does not reliably short-circuit
+    // away from get()-based clauses sitting later in the same
+    // expression for list operations. isAdmin() is an exists() call, so
+    // having it in the SAME read rule as hasPartnerClaim() silently
+    // re-introduced the exact budget problem those claims were meant to
+    // eliminate. hasAdminClaim() is the zero-cost equivalent, backfilled
+    // by refreshAdminClaims for existing admin accounts. Separately, and
+    // more fundamentally: extensive production testing showed custom
+    // claims are not reliably honored by this project's real-time rule
+    // evaluation at all, even when independently confirmed correct by
+    // Google's own Rules Test API — every staff-facing rule added since
+    // (tasks, leads) uses a plain request.auth.uid comparison instead,
+    // which is what's actually proven to work here. hasStaffClaim() was
+    // removed once nothing referenced it anymore.
+    function hasAdminClaim() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // ---------------- invites (Section 4) ----------------
+    match /invites/{token} {
+      // The token is a server-generated, high-entropy secret, so a
+      // direct get-by-exact-id is safe to allow pre-auth — it's how the
+      // /onboard page validates status/expiry before showing sign-in.
+      // Listing the whole collection is admin-only.
+      allow get: if true;
+      allow list: if hasAdminClaim();
+      // Created/consumed only by createInvite/consumeInvite (Admin SDK),
+      // which bypasses these rules entirely.
+      allow write: if false;
+    }
+
+    // ---------------- admins (Section 5) ----------------
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || hasAdminClaim());
+      // Managed by the owner via a future admin-only function, never
+      // direct client writes.
+      allow write: if false;
+    }
+
+    // ---------------- staff auth mapping (sales staff access) ----------------
+    match /staffAuth/{uid} {
+      // Mirrors admins/{uid} exactly — a signed-in staff uid maps to
+      // {partnerId, showroomId, staffId}. Written only by consumeInvite's
+      // staff branch (Admin SDK), never a direct client write. A
+      // partner may also read their own team's mappings — needed to
+      // verify a staff doc's authUid still points back to it (a stale
+      // duplicate from a repeat invite keeps a leftover authUid
+      // forever, so that field alone can't be trusted as "current").
+      allow read: if isSignedIn() && (request.auth.uid == uid || hasAdminClaim() || resource.data.partnerId == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ---------------- staff invite requests (sales staff access) ----------------
+    match /staffInviteRequests/{requestId} {
+      // A partner requests login access for a sales person; only an
+      // admin's approveStaffInviteRequest/rejectStaffInviteRequest
+      // (Admin SDK) ever changes its status — never a direct client
+      // update, same reasoning as changeRequests.
+      allow create: if isSignedIn() && request.resource.data.partnerId == request.auth.uid;
+      allow read: if isSignedIn() && (resource.data.partnerId == request.auth.uid || hasAdminClaim());
+      allow update, delete: if false;
+    }
+
+    // ---------------- leads (sales staff access) ----------------
+    match /leads/{leadId} {
+      // A sales staff member uploads leads for their own partner's team;
+      // the owning partner, admin, and the uploading staff member can
+      // all read. Photos themselves are never public — viewed only via
+      // getLeadPhotoUrl (Admin SDK, returns base64 bytes — sidesteps
+      // the signBlob IAM permission a signed URL would need), same
+      // reasoning as logDocumentAccess for KYC/Validation PDFs.
+      // staffUid (denormalized onto the doc by the creating staff
+      // member's own client) is the primary check — a plain uid
+      // comparison, proven reliable tonight, unlike the custom claims
+      // this used to lean on. isStaffOfPartner()/staffAuthDoc() here are
+      // single-document get() calls (not a list query), so they're safe
+      // scoping on top of it — confirms the claimed partnerId/staffId
+      // actually belong to this uid.
+      allow create: if isSignedIn() && request.resource.data.staffUid == request.auth.uid &&
+        isStaffOfPartner(request.resource.data.partnerId) && staffAuthDoc().staffId == request.resource.data.staffId;
+      // Owner/admin reads unchanged; the staff-facing clause now uses
+      // the same proven uid match as tasks, replacing the unreliable
+      // custom-claim check this used to have.
+      allow read: if isSignedIn() &&
+        (resource.data.partnerId == request.auth.uid || hasAdminClaim() || request.auth.uid == resource.data.staffUid);
+      // The creating staff member, the owning partner, or admin can
+      // progress a lead's status/follow-up/remarks — either side may do
+      // the actual follow-up call. Never the customer/photo/location
+      // fields captured at creation time.
+      allow update: if isSignedIn() &&
+        (request.auth.uid == resource.data.staffUid || resource.data.partnerId == request.auth.uid || hasAdminClaim()) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'followUpDate', 'remarks']);
+      // cleanupOldLeadPhotos (Admin SDK) nulls photoPath after 6 months
+      // — never a direct client write, so a staff member can't erase
+      // their own history.
+      allow delete: if false;
+    }
+
+    // ---------------- tasks (sales staff assignment) ----------------
+    match /tasks/{taskId} {
+      // A partner assigns tasks to their own sales team; admin can also
+      // assign across any partner's team (bulk/zone-wide assignment),
+      // which is why create isn't scoped to isOwner alone like leads is.
+      allow create: if isOwner(request.resource.data.partnerId) || isAdmin();
+      // Partner/admin dashboard read — unchanged; this is the owner's own
+      // uid check (proven reliable) plus admin's claim (out of scope for
+      // tonight's fix, not reported broken).
+      allow read: if isSignedIn() &&
+        (resource.data.partnerId == request.auth.uid || hasAdminClaim() || hasPartnerClaim(resource.data.partnerId));
+      // Direct auth.uid match against the assigned staff member's own
+      // uid (denormalized onto the doc at creation) — after extensive
+      // production testing tonight (see staffAuth/{staffUid}/myTasks
+      // below for the full account), custom claims are NOT reliably
+      // honored by this project's real-time rule evaluation even though
+      // the token, the rule text, and Google's own Rules Test API all
+      // independently confirm they should be — so the staff-facing path
+      // avoids them entirely in favor of the one mechanism proven to
+      // work in production: a plain uid comparison.
+      allow update: if isSignedIn() && request.auth.uid == resource.data.staffUid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'visitedAt', 'followUpDate', 'remarks']);
+      allow delete: if false;
+    }
+
+    // ---------------- staff task mirror (sales staff's own read) ----------------
+    // A per-staff copy of each assigned task, nested under the staff
+    // member's own staffAuth/{uid} doc so read/update access reduces to
+    // a plain request.auth.uid == staffUid path match — no custom
+    // claims, no cross-document get()/exists() calls, nothing that
+    // could silently misbehave for a list query. Written alongside the
+    // top-level tasks/{taskId} doc in the same client batch (assignTask
+    // in src/lib/tasks.ts) so the two never drift; the top-level doc
+    // remains the source of truth for the partner/admin dashboards.
+    match /staffAuth/{staffUid}/myTasks/{taskId} {
+      allow create: if isOwner(request.resource.data.partnerId) || isAdmin();
+      allow read: if isSignedIn() && request.auth.uid == staffUid;
+      allow update: if isSignedIn() && request.auth.uid == staffUid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'visitedAt', 'followUpDate', 'remarks']);
+      allow delete: if false;
+    }
+
+    // ---------------- partners / showrooms / staff (Section 6) ----------------
+    match /partners/{partnerId} {
+      allow read: if isOwner(partnerId) || hasAdminClaim();
+      // Only consumeInvite (Admin SDK) creates a partner doc.
+      allow create: if false;
+      // Once a partner's firm record is active, name/mobile/email/
+      // website also freeze (Section 10's "cannot directly edit once
+      // approved," mirrored at firm level) — a changeRequest is the
+      // only remaining path.
+      allow update: if isAdmin() || (
+        isOwner(partnerId) &&
+        (
+          resource.data.status != 'active' ||
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['name', 'mobile', 'email', 'website'])
+        )
+      );
+      allow delete: if false;
+
+      match /showrooms/{showroomId} {
+        allow read: if isOwner(partnerId) || hasAdminClaim() || isStaffOfShowroom(showroomId);
+        // Unlike the partner doc, a showroom isn't tied to any invite
+        // token — a partner's first showroom (Section 8: "a new partner
+        // always onboards with at least one showroom") and any later
+        // one they start themselves are direct client creates. Every
+        // admin/Cloud-Function-only field must still be at its safe
+        // default at creation time, regardless of what's requested.
+        allow create: if isAdmin() || (
+          isOwner(partnerId) &&
+          request.resource.data.crmPaymentStatus == 'Pending' &&
+          request.resource.data.securityDepositStatus == 'Pending' &&
+          !('status' in request.resource.data) &&
+          request.resource.data.rejectionReason == null &&
+          request.resource.data.showroomLaunchedAt == null &&
+          request.resource.data.surveySentAt == null
+        );
+        // Payment status, zone, rejection reason, and the immutable
+        // launch timestamp are Cloud-Function-only (Section 6, Section
+        // 17) even for an admin — approveShowroom / rejectShowroom /
+        // updateShowroomAdminFields (post-pilot polish: payment status
+        // and zone override moved off direct admin writes so their
+        // audit-log entry can never diverge from the actual change).
+        // The partner may set `status` to "submitted" (their own wizard
+        // submission) but not to "approved"/"rejected". Once a showroom
+        // is approved, address/GST/property-status also freeze —
+        // Section 10's "cannot directly edit once approved" — so the
+        // only path left is a changeRequest reviewed by an admin, not a
+        // raw client write bypassing it.
+        allow update: if (
+          !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['crmPaymentStatus', 'securityDepositStatus', 'rejectionReason', 'showroomLaunchedAt', 'surveySentAt'])
+        ) && (
+          (isAdmin() && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['zone', 'zoneAutoDerived'])) || (
+            isOwner(partnerId) &&
+            (
+              !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status']) ||
+              request.resource.data.status == 'submitted'
+            ) &&
+            (
+              !('status' in resource.data) || resource.data.status != 'approved' ||
+              !request.resource.data.diff(resource.data).affectedKeys().hasAny(['address', 'gstNumber', 'propertyStatus'])
+            )
+          )
+        );
+        allow delete: if false;
+
+        match /staff/{staffId} {
+          // A staff member (once their invite is consumed and authUid is
+          // set) can read their own record; only the partner/admin can
+          // read the whole roster.
+          allow read: if isOwner(partnerId) || hasAdminClaim() || (isSignedIn() && request.auth.uid == resource.data.authUid);
+          allow create: if isOwner(partnerId) || isAdmin();
+          // A staff member may update only their own location check-in
+          // fields — name/mobile/status etc. stay partner/admin-only.
+          allow update: if isOwner(partnerId) || isAdmin() || (
+            isSignedIn() && request.auth.uid == resource.data.authUid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['firstLocation', 'lastLocation'])
+          );
+          // Soft-delete only (Section 6) — flip status to "inactive",
+          // never remove the record.
+          allow delete: if false;
+        }
+      }
+    }
+
+    // ---------------- showrooms collection-group (Section 19 Step 7) ----------------
+    // The nested `match /partners/{partnerId}/showrooms/{showroomId}`
+    // rule above only governs direct subcollection access — it does
+    // NOT extend to a collectionGroup() query across every partner's
+    // showrooms, which needs its own top-level wildcard rule.
+    match /{path=**}/showrooms/{showroomId} {
+      allow read: if hasAdminClaim();
+    }
+
+    // ---------------- staff collection-group (sales staff access) ----------------
+    // Same reasoning as the showrooms collection-group rule above — the
+    // nested match under partners/{partnerId}/showrooms/{showroomId}
+    // only covers direct subcollection access, not a collectionGroup()
+    // scan across every partner's staff.
+    match /{path=**}/staff/{staffId} {
+      allow read: if hasAdminClaim();
+    }
+
+    // ---------------- config (Sections 9, 11) ----------------
+    match /config/{document} {
+      // Any signed-in partner reads zoneMapping (auto-derive their
+      // showroom's zone), whatsapp (the share-button destination number),
+      // and the question banks. Writes go through setWhatsappNumber /
+      // saveQuestionBank (Admin SDK) — the isAdmin() gate on a direct
+      // client write here turned out not to be reliable in production
+      // (same class of issue as the earlier wall image upload), so this
+      // reuses the one write-gating mechanism proven reliable all
+      // session: requireAdmin() inside a Cloud Function.
+      allow read: if isSignedIn();
+      allow write: if false;
+    }
+
+    // ---------------- feedback (Section 14) ----------------
+    match /feedback/{feedbackId} {
+      // A partner queries their own feedback (used to check whether the
+      // one-time post-approval prompt has already been answered for a
+      // given showroom) — `read` covers both get and list, evaluated
+      // per-document, so this scopes a partner's query results to their
+      // own docs without needing a separate list rule.
+      allow read: if isSignedIn() && (resource.data.partnerId == request.auth.uid || hasAdminClaim());
+      allow create: if isSignedIn() && request.resource.data.partnerId == request.auth.uid;
+      allow update, delete: if false;
+    }
+
+    // ---------------- suggestions (Section 14) ----------------
+    match /suggestions/{suggestionId} {
+      // The owning partner, or one of their own staff members (verified
+      // via the same single-get() staffAuth mapping check used elsewhere),
+      // may submit — staff suggestions are tagged with staffUid/staffName
+      // client-side so admin can tell who sent it. Read mirrors
+      // feedback/surveys: the owning partner can see their own team's
+      // past submissions (their own uid == partnerId on every one of
+      // them, staff-submitted or not), same as admin.
+      allow create: if isSignedIn() &&
+        (request.resource.data.partnerId == request.auth.uid ||
+          (request.resource.data.staffUid == request.auth.uid && isStaffOfPartner(request.resource.data.partnerId)));
+      allow read: if isSignedIn() && (resource.data.partnerId == request.auth.uid || hasAdminClaim());
+      allow update, delete: if false;
+    }
+
+    // ---------------- change requests (Section 10) ----------------
+    match /changeRequests/{requestId} {
+      // A partner proposes a diff; only reviewChangeRequest (Admin SDK)
+      // ever applies it or flips status — never a direct client update,
+      // so a rejected/approved decision can't be spoofed or re-litigated.
+      allow create: if isSignedIn() &&
+        request.resource.data.partnerId == request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.reviewedBy == null &&
+        request.resource.data.reviewedAt == null &&
+        request.resource.data.rejectionReason == null;
+      allow read: if isSignedIn() && (resource.data.partnerId == request.auth.uid || hasAdminClaim());
+      allow update, delete: if false;
+    }
+
+    // ---------------- client error logs (post-pilot polish) ----------------
+    match /errorLogs/{logId} {
+      // Best-effort client-side error capture — any signed-in user may
+      // log their own errors; only admins read them; nothing is ever
+      // edited or deleted once written.
+      allow create: if isSignedIn();
+      allow read: if hasAdminClaim();
+      allow update, delete: if false;
+    }
+
+    // ---------------- login audit trail ----------------
+    // Every sign-in (partner/staff/admin/viewer) self-logs one entry —
+    // same "best-effort client-side capture" reasoning as errorLogs below.
+    // expiresAt is set by the client at write time for a Firestore TTL
+    // policy (configured in the Console, not here) to auto-purge after 4
+    // months.
+    match /loginAudit/{entryId} {
+      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
+      allow read: if hasAdminClaim();
+      allow update, delete: if false;
+    }
+
+    // ---------------- admin audit log (post-pilot polish) ----------------
+    match /auditLog/{entryId} {
+      // Write-only via the admin Cloud Functions (Admin SDK bypasses
+      // this) — never a direct client write, same reasoning as
+      // documentAccessLogs: a client write couldn't be trusted to
+      // honestly log itself.
+      allow create, update, delete: if false;
+      allow read: if hasAdminClaim();
+    }
+
+    // ---------------- document access logs (Section 7) ----------------
+    match /documentAccessLogs/{logId} {
+      // Write-only via the logDocumentAccess Cloud Function (Admin SDK
+      // bypasses this) — never a direct client write, or the log could
+      // be forged or skipped.
+      allow create, update, delete: if false;
+      allow read: if hasAdminClaim();
+    }
+
+    // ---------------- notifications (Section 12) ----------------
+    match /notifications/{notificationId} {
+      // Broadcast announcements, not confidential per-partner data — any
+      // signed-in user reads the full set and filters client-side to
+      // what's relevant to them (Section 19 Step 9). Only sendNotification
+      // (Admin SDK) creates one; a partner may only ever touch `readBy`,
+      // and only to add their own uid, to mark it as read.
+      allow read: if isSignedIn();
+      allow create, delete: if false;
+      allow update: if isSignedIn() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readBy']) &&
+        request.auth.uid in request.resource.data.readBy;
+    }
+
+    // ---------------- notification reactions (What's New) ----------------
+    // One doc per user per notification, fully owned by that user's own
+    // uid — no diff/hasOnly validation needed, the whole doc is theirs.
+    // Same proven-safe path-ownership shape as staffAuth/{staffUid}/myTasks.
+    match /notifications/{notificationId}/reactions/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ---------------- surveys (Section 13, Section 19 Step 10) ----------------
+    match /surveys/{surveyId} {
+      // Completing a survey must also update the showroom's cycle-
+      // tracking fields (surveySentAt/surveyCompletedAt) transactionally
+      // — submitSurvey (Admin SDK) is the only writer, same reasoning as
+      // documentAccessLogs.
+      allow read: if isSignedIn() && (resource.data.partnerId == request.auth.uid || hasAdminClaim());
+      allow create, update, delete: if false;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // EC-KPI DASHBOARD — a separate app sharing this project only for
+    // Blaze-plan Cloud Functions billing. Own collections (users,
+    // experienceCentres, ec_leads, ec_visits, ec_sync_status,
+    // ec_kpi_data, ec_sales_plans) — verified zero overlap with every
+    // collection name used above. Own functions, prefixed ec* to avoid
+    // colliding with isAdmin()/myUser() etc. above, which mean something
+    // entirely different in this file (Partner Connect's admins/{uid}
+    // role, not this app's users/{uid} role). isSignedIn() above is
+    // reused as-is — identical semantics, no need to duplicate it.
+    // ═══════════════════════════════════════════════════════════
+
+    function ecMyUser() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    function isAdmin() {
-      return isSignedIn() && myUser().role == 'admin';
+    function ecIsAdmin() {
+      return isSignedIn() && ecMyUser().role == 'admin';
     }
 
-    function myEcIds() {
-      return isSignedIn() ? myUser().ecIds : [];
+    function ecMyEcIds() {
+      return isSignedIn() ? ecMyUser().ecIds : [];
     }
 
-    function isManagerOf(ecId) {
-      return isSignedIn() && ecId in myEcIds();
+    function ecIsManagerOf(ecId) {
+      return isSignedIn() && ecId in ecMyEcIds();
     }
 
-    // Role/EC assignment — every access decision below reads this doc, so it
-    // must never be client-writable (a user could otherwise self-promote to admin).
+    // Role/EC assignment — every access decision below reads this doc, so
+    // it must never be client-writable (a user could otherwise self-
+    // promote to admin).
     match /users/{uid} {
-      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
-      allow write: if isAdmin();
+      allow read: if isSignedIn() && (request.auth.uid == uid || ecIsAdmin());
+      allow write: if ecIsAdmin();
     }
 
     // Experience Centre configuration (name, city, sheet connection, status).
     match /experienceCentres/{ecId} {
-      allow read: if isAdmin() || isManagerOf(ecId);
-      allow write: if isAdmin();
+      allow read: if ecIsAdmin() || ecIsManagerOf(ecId);
+      allow write: if ecIsAdmin();
     }
 
-    // Sync status/validation results — written only by Cloud Functions
-    // (Admin SDK bypasses rules), read-only for authorized users.
+    // Sync status/validation results — written only by the sync Cloud
+    // Functions (Admin SDK bypasses rules), read-only for authorized users.
     match /ec_sync_status/{ecId} {
-      allow read: if isAdmin() || isManagerOf(ecId);
+      allow read: if ecIsAdmin() || ecIsManagerOf(ecId);
       allow write: if false;
     }
 
     // Google-Sheet-derived operational data — written only by the sync
     // Cloud Functions, never directly by clients.
     match /ec_leads/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
+      allow read: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
       allow write: if false;
     }
     match /ec_visits/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
+      allow read: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
       allow write: if false;
     }
 
@@ -58,14 +503,37 @@ service cloud.firestore {
     // Audits, Expenditure, Sales Plan, etc.) — Firestore remains the source
     // of truth here, so managers can create/edit within their own centre.
     match /ec_kpi_data/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
-      allow create: if isAdmin() || isManagerOf(request.resource.data.ecId);
-      allow update, delete: if isAdmin() || isManagerOf(resource.data.ecId);
+      allow read: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
+      allow create: if ecIsAdmin() || ecIsManagerOf(request.resource.data.ecId);
+      allow update, delete: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
     }
     match /ec_sales_plans/{docId} {
-      allow read: if isAdmin() || isManagerOf(resource.data.ecId);
-      allow create: if isAdmin() || isManagerOf(request.resource.data.ecId);
-      allow update, delete: if isAdmin() || isManagerOf(resource.data.ecId);
+      allow read: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
+      allow create: if ecIsAdmin() || ecIsManagerOf(request.resource.data.ecId);
+      allow update, delete: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
+    }
+
+    // Admin-defined custom KPI modules — the schema (title/icon/fields) is
+    // global across centres (same module shape everywhere, like KPI 4-11),
+    // only admin can define/edit/remove one. Every signed-in EC-KPI user
+    // needs read access just to render the sidebar/page for a module that
+    // exists.
+    match /ec_custom_kpis/{kpiId} {
+      allow read: if isSignedIn();
+      allow write: if ecIsAdmin();
+    }
+    // Entries within a custom module — same per-centre scoping as
+    // ec_kpi_data/ec_sales_plans.
+    match /ec_custom_kpi_data/{entryId} {
+      allow read: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
+      allow create: if ecIsAdmin() || ecIsManagerOf(request.resource.data.ecId);
+      allow update, delete: if ecIsAdmin() || ecIsManagerOf(resource.data.ecId);
+    }
+
+    // Everything else gets rules added when its feature is built. Deny
+    // by default until then.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

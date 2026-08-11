@@ -694,6 +694,29 @@ function subscribeVisits(ecIds, onData) {
   }, err => console.error('Firestore visits error:', err));
 }
 
+// ─ Custom KPI modules (admin-defined, Settings → Custom KPI Modules) ─
+// Definitions are global (same module shape in every centre, like KPI 4-11);
+// entries are per-centre. Scoped by ecId only (not also kpiId) to avoid
+// needing a composite index — small per-module volumes make client-side
+// filtering by kpiId cheap, same pattern as byType() on ec_kpi_data.
+function subscribeCustomKpiDefs(onData) {
+  const { db, collection, onSnapshot } = window._fb;
+  return onSnapshot(collection(db, 'ec_custom_kpis'), snap => {
+    const rows = [];
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+    onData(rows);
+  }, err => console.error('Firestore custom KPI defs error:', err));
+}
+function subscribeCustomKpiData(ecIds, onData) {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  const q = query(collection(db, 'ec_custom_kpi_data'), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
+    const rows = [];
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+    onData(rows);
+  }, err => { console.error('Firestore custom KPI data error:', err); onData([]); });
+}
+
 async function fsAdd(colName, data) {
   const { db, collection, addDoc, serverTimestamp } = window._fb;
   return addDoc(collection(db, colName), {
@@ -1549,6 +1572,56 @@ function ECTabBar({userConfig, ecList, currentEc, setCurrentEc}) {
 // APP — Firebase-powered with multi-EC support
 // ═══════════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════════
+// CUSTOM KPI MODULE — generic renderer for an admin-defined KPI. Reuses
+// KCWrap/DataTable/Modal exactly like the fixed KPI 4-11 modules; the only
+// difference is the field schema comes from Firestore instead of being
+// hardcoded per-KPI in source.
+// ═══════════════════════════════════════════════════════════
+function CustomKpiModule({definition, data, ecId, canEdit, showToast}){
+  const[modal,setModal]=useState(false);
+  const[editRow,setEditRow]=useState(null);
+  const[confirmId,setConfirmId]=useState(null);
+
+  const openAdd=()=>{setEditRow(null);setModal(true);};
+  const openEdit=row=>{setEditRow(row);setModal(true);};
+  const closeModal=()=>{setModal(false);setEditRow(null);};
+
+  const modalFields=(definition.fields||[]).map(f=>({
+    n:f.name, l:f.label, req:f.required,
+    type: f.type==='select' ? 'select' : (f.type||'text'),
+    opts: f.type==='select' ? (f.options||[]) : undefined,
+  }));
+
+  const handleSubmit=async(values)=>{
+    const { db, doc, addDoc, updateDoc, deleteDoc, collection, serverTimestamp } = window._fb;
+    try{
+      if(editRow){
+        await updateDoc(doc(db,'ec_custom_kpi_data',editRow.id), {...values, updatedAt:serverTimestamp()});
+        showToast('✅ Entry updated!');
+      } else {
+        await addDoc(collection(db,'ec_custom_kpi_data'), {...values, kpiId:definition.id, ecId, createdAt:serverTimestamp(), updatedAt:serverTimestamp()});
+        showToast('✅ Entry saved!');
+      }
+    }catch(e){ showToast('❌ Save failed: '+e.message); }
+    closeModal();
+  };
+  const confirmDelete=async()=>{
+    const { db, doc, deleteDoc } = window._fb;
+    try{ await deleteDoc(doc(db,'ec_custom_kpi_data',confirmId)); showToast('🗑 Entry deleted!'); }
+    catch(e){ showToast('❌ Delete failed: '+e.message); }
+    setConfirmId(null);
+  };
+
+  const cols=(definition.fields||[]).map(f=>({k:f.name,l:f.label}));
+
+  return h(KCWrap,{num:definition.icon||'✨',title:definition.title,badge:`${data.length} ${data.length===1?'Entry':'Entries'}`,canEdit,onAdd:openAdd},
+    h(DataTable,{cols,rows:data,onEdit:canEdit?openEdit:null,onDelete:canEdit?(id=>setConfirmId(id)):null}),
+    modal&&h(Modal,{title:'Add '+definition.title,editData:editRow,fields:modalFields,onSubmit:handleSubmit,onClose:closeModal}),
+    confirmId&&h(ConfirmDialog,{onConfirm:confirmDelete,onCancel:()=>setConfirmId(null)})
+  );
+}
+
+// ═══════════════════════════════════════════════════════════
 // SETTINGS — Experience Centre management (Admin only)
 // ═══════════════════════════════════════════════════════════
 function Settings({ecList, onChanged, showToast}){
@@ -1614,6 +1687,49 @@ function Settings({ecList, onChanged, showToast}){
     setSyncing(null);
   };
 
+  // ── Custom KPI Modules ──────────────────────────────────
+  const blankField=()=>({name:'',label:'',type:'text',options:''});
+  const[kpiDefs,setKpiDefs]=useState([]);
+  const[kpiAdding,setKpiAdding]=useState(false);
+  const[kpiForm,setKpiForm]=useState({title:'',icon:'✨',fields:[blankField()]});
+
+  useEffect(()=>subscribeCustomKpiDefs(setKpiDefs),[]);
+
+  const updKpiField=(i,k,v)=>setKpiForm(f=>{
+    const fields=[...f.fields]; fields[i]={...fields[i],[k]:v}; return {...f,fields};
+  });
+  const addKpiField=()=>setKpiForm(f=>({...f,fields:[...f.fields,blankField()]}));
+  const removeKpiField=(i)=>setKpiForm(f=>({...f,fields:f.fields.filter((_,idx)=>idx!==i)}));
+
+  const submitKpiDef=async()=>{
+    if(!kpiForm.title.trim() || !kpiForm.fields.length || kpiForm.fields.some(f=>!f.name.trim()||!f.label.trim())){
+      showToast('❌ Title and every field name/label are required.'); return;
+    }
+    try{
+      const { db, collection, addDoc, serverTimestamp } = window._fb;
+      await addDoc(collection(db,'ec_custom_kpis'), {
+        title: kpiForm.title.trim(),
+        icon: kpiForm.icon.trim()||'✨',
+        fields: kpiForm.fields.map(f=>{
+          const base={ name:f.name.trim().replace(/\s+/g,'_'), label:f.label.trim(), type:f.type };
+          if(f.type==='select') base.options=f.options.split(',').map(o=>o.trim()).filter(Boolean);
+          return base;
+        }),
+        createdAt: serverTimestamp(),
+      });
+      showToast('✅ Custom KPI module created!');
+      setKpiForm({title:'',icon:'✨',fields:[blankField()]});
+      setKpiAdding(false);
+    }catch(e){ showToast('❌ Failed to create module: '+e.message); }
+  };
+
+  const deleteKpiDef=async(id)=>{
+    try{
+      await window._fb.deleteDoc(window._fb.doc(window._fb.db,'ec_custom_kpis',id));
+      showToast('🗑 Module removed.');
+    }catch(e){ showToast('❌ Failed to remove module: '+e.message); }
+  };
+
   return h('div',null,
     h('div',{className:'kc'},
       h('div',{className:'kc-hdr'},
@@ -1660,6 +1776,42 @@ function Settings({ecList, onChanged, showToast}){
           );
         }),
         !ecList.length && h('div',{className:'empty'},'No Experience Centres configured yet.')
+      )
+    ),
+
+    h('div',{className:'kc'},
+      h('div',{className:'kc-hdr'},
+        h('div',{className:'kc-title'},h('p',null,'Custom KPI Modules'),h('span',null,kpiDefs.length+' module(s)')),
+        h('button',{className:'add-btn',onClick:()=>setKpiAdding(a=>!a)},kpiAdding?'Cancel':'+ Add Custom KPI')
+      ),
+      h('div',{className:'kc-body'},
+        kpiAdding && h('div',{style:{marginBottom:16,padding:14,borderRadius:10,background:'var(--fg-03)',border:'1px solid var(--fg-07)'}},
+          h('div',{className:'m-body',style:{padding:0,marginBottom:10}},
+            h('div',{className:'mfield'},h('label',null,'Module Title *'),h('input',{value:kpiForm.title,onChange:e=>setKpiForm(f=>({...f,title:e.target.value})),placeholder:'e.g. Vendor Relationship Score'})),
+            h('div',{className:'mfield'},h('label',null,'Icon (emoji)'),h('input',{value:kpiForm.icon,onChange:e=>setKpiForm(f=>({...f,icon:e.target.value})),placeholder:'✨'}))
+          ),
+          h('div',{style:{fontSize:8.5,fontWeight:600,color:'var(--fg-45)',letterSpacing:'.06em',margin:'10px 0 6px'}},'FIELDS'),
+          kpiForm.fields.map((f,i)=>h('div',{key:i,style:{display:'grid',gridTemplateColumns:f.type==='select'?'1fr 1fr 1fr 1fr auto':'1fr 1fr 1fr auto',gap:7,marginBottom:7,alignItems:'center'}},
+            h('input',{value:f.name,onChange:e=>updKpiField(i,'name',e.target.value),placeholder:'field_name',style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}}),
+            h('input',{value:f.label,onChange:e=>updKpiField(i,'label',e.target.value),placeholder:'Label shown to user',style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}}),
+            h('select',{value:f.type,onChange:e=>updKpiField(i,'type',e.target.value),style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}},
+              h('option',{value:'text'},'Text'),h('option',{value:'number'},'Number'),h('option',{value:'date'},'Date'),h('option',{value:'select'},'Select')
+            ),
+            f.type==='select' && h('input',{value:f.options,onChange:e=>updKpiField(i,'options',e.target.value),placeholder:'Option A, Option B, ...',style:{padding:'7px 9px',background:'var(--fg-06)',border:'1px solid var(--fg-09)',borderRadius:7,color:'var(--text)',fontSize:10.5,fontFamily:'inherit'}}),
+            kpiForm.fields.length>1 && h('button',{className:'act-btn act-del',onClick:()=>removeKpiField(i)},'🗑')
+          )),
+          h('button',{className:'print-btn',onClick:addKpiField,style:{marginBottom:12}},'+ Add Field'),
+          h('div',null,h('button',{className:'btn-s',onClick:submitKpiDef},'💾 Save Custom KPI Module'))
+        ),
+        kpiDefs.map(def=>h('div',{key:def.id,style:{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 14px',borderRadius:10,background:'var(--fg-03)',border:'1px solid var(--fg-06)',marginBottom:8}},
+          h('div',null,
+            h('span',{style:{fontSize:14,marginRight:8}},def.icon||'✨'),
+            h('span',{style:{fontSize:11.5,fontWeight:600}},def.title),
+            h('span',{style:{fontSize:9,color:'var(--fg-4)',marginLeft:8}},(def.fields||[]).length+' field(s)')
+          ),
+          h('button',{className:'act-btn act-del',onClick:()=>deleteKpiDef(def.id)},'🗑')
+        )),
+        !kpiDefs.length && !kpiAdding && h('div',{className:'empty'},'No custom KPI modules yet.')
       )
     )
   );
@@ -1751,6 +1903,8 @@ function App() {
   const[rawPlans,setRawPlans] = useState([]);
   const[rawLeads,setRawLeads] = useState([]);
   const[rawVisits,setRawVisits]= useState([]);
+  const[customKpiDefs,setCustomKpiDefs]= useState([]);
+  const[rawCustomKpiData,setRawCustomKpiData]= useState([]);
   const[loadingData,setLoadingData]= useState(false);
 
   // ── UI state ─────────────────────────────────────────────
@@ -1839,6 +1993,18 @@ function App() {
     const unsubLeads  = subscribeLeads(ecIds, setRawLeads);
     const unsubVisits = subscribeVisits(ecIds, setRawVisits);
     return () => { unsubLeads(); unsubVisits(); };
+  }, [currentEc, ecList]);
+
+  // ── Custom KPI modules (definitions are global; data is per-EC) ──
+  useEffect(() => {
+    if(!fbUser || !window._fb) return; // rule requires isSignedIn() — don't attempt pre-login
+    return subscribeCustomKpiDefs(setCustomKpiDefs);
+  }, [fbUser]);
+  useEffect(() => {
+    if(!currentEc) { setRawCustomKpiData([]); return; }
+    const ecIds = currentEc === 'combined' ? ecList.map(e=>e.id) : [currentEc];
+    if(!ecIds.length) return;
+    return subscribeCustomKpiData(ecIds, setRawCustomKpiData);
   }, [currentEc, ecList]);
 
   // ── Derive typed data collections from raw Firestore rows ──
@@ -1935,7 +2101,13 @@ function App() {
   // ── Main App Shell ────────────────────────────────────────
   const isAdmin = userConfig?.role === 'admin';
   const canEdit = !!fbUser;
-  const visibleNav = NAV.filter(n => !n.adminOnly || isAdmin);
+  const resolvedEcId = currentEc === 'combined' ? ecList[0]?.id : currentEc;
+  const customNavItems = customKpiDefs.map(def => ({ id:'custom_'+def.id, ico:def.icon||'✨', lbl:def.title, sub:'Custom' }));
+  // Custom modules slot in right after the fixed KPI 1-11 (before
+  // Analytics/Report/Settings), same conceptual tier as the other KPIs.
+  const baseNav = NAV.filter(n => !n.adminOnly || isAdmin);
+  const analyticsIdx = baseNav.findIndex(n => n.id==='analytics');
+  const visibleNav = [...baseNav.slice(0,analyticsIdx), ...customNavItems, ...baseNav.slice(analyticsIdx)];
 
   const ecName = id => ecList.find(e=>e.id===id)?.name || id;
   const ecLabel = currentEc==='combined' ? 'Combined View — '+ecList.map(e=>e.name).join(' + ')
@@ -1980,6 +2152,12 @@ function App() {
     if(page==='kpi10') return h(KPI10,{data:rawPlans,upd,showToast});
     if(page==='kpi11') return h(KPI11,{...kpiProps,data:fCF});
     if(page==='analytics') return h(Analytics,{allData});
+    if(page.startsWith('custom_')){
+      const defId = page.slice('custom_'.length);
+      const def = customKpiDefs.find(d=>d.id===defId);
+      if(!def) return null;
+      return h(CustomKpiModule,{definition:def, data:rawCustomKpiData.filter(r=>r.kpiId===defId), ecId:resolvedEcId, canEdit, showToast});
+    }
 
     // Dashboard — overview + all KPIs
     return h('div',null,
@@ -1998,7 +2176,8 @@ function App() {
       h(KPI8,{...kpiProps,data:fEx}),
       h(KPI9,{...kpiProps,data:fAu}),
       h(KPI10,{data:rawPlans,upd,showToast}),
-      h(KPI11,{...kpiProps,data:fCF})
+      h(KPI11,{...kpiProps,data:fCF}),
+      ...customKpiDefs.map(def => h(CustomKpiModule,{key:def.id, definition:def, data:rawCustomKpiData.filter(r=>r.kpiId===def.id), ecId:resolvedEcId, canEdit, showToast}))
     );
   };
 
@@ -2040,7 +2219,7 @@ function App() {
     h('div',{className:'main'},
       h('div',{className:'hdr'},
         h('div',{className:'hdr-title'},
-          h('p',null, TITLES[page]||'Dashboard'),
+          h('p',null, TITLES[page] || customKpiDefs.find(d=>'custom_'+d.id===page)?.title || 'Dashboard'),
           h('span',null, ecLabel+' · AIS Windows Ltd')
         ),
         h('div',{className:'hdr-sep'}),
