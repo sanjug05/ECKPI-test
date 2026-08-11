@@ -556,29 +556,28 @@ const PLAN_COLLECTION = 'ec_sales_plans';
 // Subscribe to KPI data for given ecIds
 // Returns unsubscribe function
 function subscribeKpiData(ecIds, onData) {
-  const { db, collection, onSnapshot } = window._fb;
-  const col = collection(db, KPI_COLLECTION);
-  return onSnapshot(col, snap => {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  // Scoped by ecId server-side — an unfiltered collection listen would be
+  // rejected outright by Firestore's rules for a manager (their read rule
+  // depends on resource.data.ecId, which Firestore can't verify holds for
+  // every document in an unconstrained list operation), even though it
+  // passes for an admin whose rule short-circuits to true regardless.
+  const q = query(collection(db, KPI_COLLECTION), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
     const rows = [];
-    snap.forEach(d => {
-      const data = d.data();
-      if (ecIds.includes(data.ecId)) rows.push({ id: d.id, ...data });
-    });
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
     onData(rows);
-  }, err => console.error('Firestore KPI error:', err));
+  }, err => { console.error('Firestore KPI error:', err); onData([]); });
 }
 
 function subscribePlanData(ecIds, onData) {
-  const { db, collection, onSnapshot } = window._fb;
-  const col = collection(db, PLAN_COLLECTION);
-  return onSnapshot(col, snap => {
+  const { db, collection, query, where, onSnapshot } = window._fb;
+  const q = query(collection(db, PLAN_COLLECTION), where('ecId', 'in', ecIds.slice(0, 30)));
+  return onSnapshot(q, snap => {
     const rows = [];
-    snap.forEach(d => {
-      const data = d.data();
-      if (ecIds.includes(data.ecId)) rows.push({ id: d.id, ...data });
-    });
+    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
     onData(rows);
-  }, err => console.error('Firestore Plan error:', err));
+  }, err => { console.error('Firestore Plan error:', err); onData([]); });
 }
 
 // Google-Sheet-derived data (written only by the sync Cloud Functions).
